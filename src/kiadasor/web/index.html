@@ -1,0 +1,76 @@
+<!doctype html>
+<html lang="hu">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Kiadásőr</title>
+    <link rel="stylesheet" href="/assets/styles.css">
+    <script type="module" src="/assets/app.js"></script>
+</head>
+<body>
+    <header>
+        <h1>Kiadásőr</h1>
+        <a href="/docs">API-dokumentáció</a>
+    </header>
+    <main>
+        <div role="region" aria-labelledby="summary-title">
+            <div class="summary-heading">
+                <h2 id="summary-title">Havi kiadások</h2>
+                <div class="month-picker">
+                    <button id="previous-month" type="button" aria-label="Előző hónap">‹</button>
+                    <input type="month" id="summary-month" min="0001-01" max="9999-12" aria-label="Hónap"
+                        pattern="[0-9]{4}-(0[1-9]|1[0-2])" placeholder="ÉÉÉÉ-HH" required>
+                    <button id="next-month" type="button" aria-label="Következő hónap">›</button>
+                </div>
+            </div>
+            <div class="amount" aria-live="polite" aria-atomic="true">
+                <p id="summary-total">—</p>
+                <span id="summary-count" hidden></span>
+            </div>
+            <div id="category-bar" aria-hidden="true"></div>
+            <div id="summary-feedback">
+                <p id="summary-message" role="status">Kimutatás betöltése…</p>
+                <button id="retry-summary" type="button" hidden>Újrapróbálás</button>
+            </div>
+            <table aria-label="Kiadások kategóriánként">
+                <tbody id="category-list"></tbody>
+            </table>
+        </div>
+
+        <div class="upload-panel" role="region" aria-labelledby="upload-title">
+            <h2 id="upload-title">CSV importálása</h2>
+            <form id="upload-form">
+                <div id="drop-zone">
+                    <label class="file-picker">
+                        <input type="file" id="csv-file" name="file" accept=".csv,text/csv"
+                            aria-label="CSV-fájl kiválasztása" aria-describedby="file-name file-limit">
+                        <span id="file-name">Válassz vagy húzz ide egy CSV-t</span>
+                    </label>
+                    <button id="clear-file" type="button" aria-label="Kiválasztott fájl eltávolítása" hidden>×</button>
+                </div>
+                <button id="upload-button" type="submit" disabled>Importálás indítása</button>
+            </form>
+            <details>
+                <summary>CSV-formátum <span id="file-limit">Max. 1 MiB</span></summary>
+                <p>Vesszővel elválasztott, UTF-8 kódolású fájl. Az összeg pozitív egész forint legyen.</p>
+                <pre><code>transaction_id,date,category,amount_huf
+DEC-001,2026-12-01,étkezés,1200</code></pre>
+            </details>
+            <p class="error" id="upload-error" role="alert" hidden></p>
+            <div id="job-meta" hidden>
+                <div role="status" aria-atomic="true">
+                    <strong id="job-status" hidden></strong>
+                    <span id="job-message"></span>
+                    <p class="error" id="job-error" hidden>
+                        <strong id="job-error-line"></strong>
+                        <span id="job-error-message"></span>
+                    </p>
+                </div>
+                <p class="error" id="job-request-error" role="alert" hidden></p>
+                <button id="retry-job" type="button" hidden>Állapot újraellenőrzése</button>
+                <p class="job-reference">Feladatazonosító <code id="job-id"></code></p>
+            </div>
+        </div>
+    </main>
+</body>
+</html>

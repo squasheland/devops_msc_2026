@@ -1,0 +1,22 @@
+x-development: &development
+  image: !reset null
+  build: .
+  volumes:
+    - ./src:/app/src:ro
+  develop:
+    watch:
+      - action: restart
+        path: ./src
+        ignore:
+          - kiadasor/web/
+      - action: rebuild
+        path: ./requirements.txt
+      - action: rebuild
+        path: ./Dockerfile
+
+services:
+  api:
+    <<: *development
+    command: ["python", "-m", "uvicorn", "kiadasor.dev:app", "--host", "0.0.0.0", "--port", "8000"]
+
+  worker: *development

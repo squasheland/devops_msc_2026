@@ -1,0 +1,15 @@
+# AI-használati napló
+
+## 2026. december 12. – Importálás és Compose
+
+A felhasználó kérésére az AI-asszisztens (Codex) megírta a FastAPI-végpontokat, a CSV-feldolgozó Workert, a PostgreSQL-sémát és a Docker Compose-konfigurációt. A Codex készítette a szintetikus CSV-mintákat, a README-t és a helyi ellenőrző szkriptet is.
+
+A működést a felhasználó is ellenőrizte. A naplóban szereplő Docker Compose-próbát a Codex futtatta egy ideiglenes Git-klónból. A táblázat a Codex által választott megoldásokat és a futás során kapott eredményeket mutatja.
+
+| Feladat | A Codex által választott megoldás | Mit igazolt a próba? |
+| --- | --- | --- |
+| CSV-ellenőrzés és mentés | A Worker először memóriában ellenőrzi a teljes fájlt. Érvényes fájlnál a tételeket és a `COMPLETED` állapotot közös adatbázis-tranzakcióban menti. | A második adatsor hibája miatt a feladat `FAILED` lett. A hibaüzenet a fájl 3. sorát jelölte meg, a decemberi összeg pedig 2500 Ft maradt. A javított fájlból két tétel került be, az összeg 3200 Ft lett. |
+| Félbeszakadt import helyreállítása | A Worker PostgreSQL-munkamenetzárat szerez, majd visszateszi a félbemaradt feladatokat a sorba. A zárral megvárja az előző Worker-munkamenet lezárását. | Leállított Worker mellett a feltöltést az API befogadta. A próba egy félbemaradt foglalást szimulált, amelyet az újraindított Worker feldolgozott és mindhárom tételt mentette. |
+| A dev és a prod elkülönítése | A `deploy/init-secrets.sh` környezetenként külön véletlen jelszót készít. A Compose a PostgreSQL-t a saját projekt belső hálózatához csatlakoztatja. | A dev konténerek újralétrehozása után devben 2500 Ft, prodon 0 Ft volt a decemberi összeg. A dev feladatazonosítója prodon `404` választ adott. |
+
+A próba megismételhető a [helyi ellenőrző szkripttel](tests/phase1_smoke.py).

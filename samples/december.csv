@@ -1,0 +1,4 @@
+transaction_id,date,category,amount_huf
+DEC-001,2026-12-01,étkezés,1200
+DEC-002,2026-12-12,étkezés,800
+DEC-003,2026-12-31,utazás,500

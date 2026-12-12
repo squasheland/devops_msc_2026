@@ -1,0 +1,3 @@
+transaction_id,date,category,amount_huf
+FIX-001,2026-12-05,étkezés,300
+FIX-002,2026-12-06,utazás,400

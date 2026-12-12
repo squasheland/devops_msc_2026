@@ -1,0 +1,16 @@
+.env
+.env.*
+!.env.example
+/PROJEKTTERV.md
+deploy/*.local.env
+deploy/secrets/
+secrets/
+uploads/
+backups/
+*.dump
+*.backup
+*.sql.gz
+__pycache__/
+.pytest_cache/
+.venv/
+/evidence/

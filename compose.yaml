@@ -1,0 +1,71 @@
+name: kiadasor
+
+x-application: &application
+  image: ${APP_IMAGE:-kiadasor:0.1.0}
+  restart: unless-stopped
+  init: true
+  environment:
+    DB_HOST: db
+    DB_NAME: kiadasor
+    DB_USER: kiadasor
+  secrets:
+    - db_password
+  depends_on:
+    db:
+      condition: service_healthy
+  networks:
+    - backend
+
+services:
+  api:
+    <<: *application
+    build: .
+    command: ["python", "-m", "uvicorn", "kiadasor.api:app", "--host", "0.0.0.0", "--port", "8000"]
+    ports:
+      - "127.0.0.1:${API_PORT:-8000}:8000"
+    networks:
+      - edge
+      - backend
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/health', timeout=3).close()"]
+      interval: 3s
+      timeout: 4s
+      retries: 10
+      start_period: 5s
+
+  worker:
+    <<: *application
+    command: ["python", "-m", "kiadasor.worker"]
+
+  db:
+    image: postgres:17.10-bookworm@sha256:9b18b78397054fce88a9552e9d5a3ad5bb7fd258c5b3cc1c5028e46373d6ea8f
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: kiadasor
+      POSTGRES_USER: kiadasor
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    secrets:
+      - db_password
+    volumes:
+      - database:/var/lib/postgresql/data
+      - ./deploy/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+    networks:
+      - backend
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U \"$$POSTGRES_USER\" -d \"$$POSTGRES_DB\""]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+      start_period: 10s
+
+secrets:
+  db_password:
+    file: ${DB_PASSWORD_FILE:-./deploy/secrets/local-db-password.txt}
+
+networks:
+  edge:
+  backend:
+    internal: true
+
+volumes:
+  database:
