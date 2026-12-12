@@ -178,7 +178,7 @@ A GitHub Actions minden push és pull request esetén futtatja mindkét tesztcso
 
 A Trivy a tesztelt image-ről teljes JSON-jelentést és CycloneDX SBOM-ot készít. A javítással rendelkező `HIGH` vagy `CRITICAL` találat az alapimage rendszercsomagjai és a Python-függőségek esetében is blokkolja a kiadást. A Gitleaks a vizsgált commitig követi a Git-előzményeket és titoktalálat esetén szintén blokkol. A feltöltött Gitleaks-jelentés csak a találatok azonosításához szükséges metaadatokat tartalmazza. [Trivy image vizsgálat](https://trivy.dev/docs/latest/guide/references/configuration/cli/trivy_image/) · [Gitleaks](https://github.com/gitleaks/gitleaks)
 
-A `publish` job csak a `main` ágra érkező push után és sikeres ellenőrzésekkel fut. A GitHub Actions rövid életű `GITHUB_TOKEN` tokenjével tölti fel a tesztelt `linux/amd64` image-et a GHCR-be, a teljes commitazonosítóval címkézve. A registry által visszaadott digest a futás összefoglalójában és a `release.json` fájlban szerepel. [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
+A `publish` job csak a `main` ágra érkező push után és sikeres ellenőrzésekkel fut. A GitHub Actions rövid életű `GITHUB_TOKEN` tokenjével tölti fel a tesztelt `linux/amd64` image-et a GHCR-be, a teljes commitazonosítóval címkézve. Ha a registry `unknown blob` vagy `blob unknown` hibát ad, a job ugyanazzal az image-el legfeljebb kétszer újrapróbálkozik. A `verify_release` job egy külön runneren, hitelesítés nélkül tölti le az image-et a registry által visszaadott digest alapján. Sikeres letöltés után a digest a futás összefoglalójában és a `release.json` fájlban is szerepel. [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
 
 | CI-artifact | Tartalom |
 | --- | --- |
@@ -186,7 +186,6 @@ A `publish` job csak a `main` ágra érkező push után és sikeres ellenőrzés
 | `source-secrets-…` | `gitleaks.json`, a vizsgált commit és a titokkeresés eredménye |
 | `release-metadata-…` | `release.json`, a commit, a címke, a digest és a teljes telepítési hivatkozás |
 
-A GHCR új csomagja alapból privát. Az első publikálás után a csomag **Package settings → Change visibility** részében állítsd **Public** értékre a láthatóságot, majd futtasd újra a sikertelen `publish` jobot. A job üres Docker-konfigurációval ellenőrzi a digest nyilvános elérését. [Csomagláthatóság beállítása](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility)
 
 A telepítéshez a CI-artifactból letöltött `release.json` fájl `image` mezőjét használd. A meglévő prod projekt kiadott image-re állításához futtasd a jelszó-előkészítést, majd az alábbi parancsokat. Az `APP_IMAGE` az API és a Worker közös image-hivatkozása.
 
