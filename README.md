@@ -172,7 +172,30 @@ python -m pytest -v
 
 Az integrációs teszthez ugyanebben a virtuális környezetben futtasd a `sh tests/run_e2e.sh` parancsot. A szkript az API-t és a Workert a közös alkalmazás-image-ből, friss PostgreSQL-adatbázissal indítja el. A teszt HTTP-n, importonként legfeljebb 15 másodpercig vár a végállapotra. Ellenőrzi az ismételt feltöltést, a hónaphatárokat, valamint a hibás fájl elutasítását és javítását. A naplóban a feltöltés, az eredmény és a havi összeg is látszik. A szkript a futás végén eltávolítja a tesztkörnyezetet az adatbáziskötettel együtt.
 
-A GitHub Actions [teszt-workflow-ja](.github/workflows/tests.yml) minden push és pull request esetén futtatja mindkét tesztcsomagot. Teszthiba vagy időtúllépés esetén a `tests` job sikertelen, és a kiadási job erre a sikeres ellenőrzésre épülhet.
+A GitHub Actions minden push és pull request esetén futtatja mindkét tesztcsomagot. A workflow egyszer építi meg a közös alkalmazás-image-et. Az integrációs szkript ellenőrzi, hogy az API és a Worker is ezt az image-et indította el. [GitHub Actions workflow](.github/workflows/tests.yml)
+
+## DevSecOps és konténerkiadás
+
+A Trivy a tesztelt image-ről teljes JSON-jelentést és CycloneDX SBOM-ot készít. A javítással rendelkező `HIGH` vagy `CRITICAL` találat az alapimage rendszercsomagjai és a Python-függőségek esetében is blokkolja a kiadást. A Gitleaks a vizsgált commitig követi a Git-előzményeket és titoktalálat esetén szintén blokkol. A feltöltött Gitleaks-jelentés csak a találatok azonosításához szükséges metaadatokat tartalmazza. [Trivy image vizsgálat](https://trivy.dev/docs/latest/guide/references/configuration/cli/trivy_image/) · [Gitleaks](https://github.com/gitleaks/gitleaks)
+
+A `publish` job csak a `main` ágra érkező push után és sikeres ellenőrzésekkel fut. A GitHub Actions rövid életű `GITHUB_TOKEN` tokenjével tölti fel a tesztelt `linux/amd64` image-et a GHCR-be, a teljes commitazonosítóval címkézve. A registry által visszaadott digest a futás összefoglalójában és a `release.json` fájlban szerepel. [GitHub Container Registry](https://docs.github.com/en/packages/working-with-a-github-packages-registry/working-with-the-container-registry)
+
+| CI-artifact | Tartalom |
+| --- | --- |
+| `image-security-…` | `image.txt`, `trivy.json`, `trivy-gate.json` és `sbom.cdx.json` |
+| `source-secrets-…` | `gitleaks.json`, a vizsgált commit és a titokkeresés eredménye |
+| `release-metadata-…` | `release.json`, a commit, a címke, a digest és a teljes telepítési hivatkozás |
+
+A GHCR új csomagja alapból privát. Az első publikálás után a csomag **Package settings → Change visibility** részében állítsd **Public** értékre a láthatóságot, majd futtasd újra a sikertelen `publish` jobot. A job üres Docker-konfigurációval ellenőrzi a digest nyilvános elérését. [Csomagláthatóság beállítása](https://docs.github.com/en/packages/learn-github-packages/configuring-a-packages-access-control-and-visibility)
+
+A telepítéshez a CI-artifactból letöltött `release.json` fájl `image` mezőjét használd. A meglévő prod projekt kiadott image-re állításához futtasd a jelszó-előkészítést, majd az alábbi parancsokat. Az `APP_IMAGE` az API és a Worker közös image-hivatkozása.
+
+```sh
+IMAGE=$(python3 -c 'import json; print(json.load(open("release.json"))["image"])')
+docker pull "$IMAGE"
+APP_IMAGE="$IMAGE" docker compose -p kiadasor-prod --env-file deploy/prod.env up -d --wait --no-build
+curl -fsS http://127.0.0.1:8002/health
+```
 
 ## Az első fázis ellenőrzése
 

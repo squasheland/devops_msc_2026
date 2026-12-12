@@ -19,3 +19,9 @@ A próba megismételhető a [helyi ellenőrző szkripttel](tests/phase1_smoke.py
 A felhasználó az alábbi tesztek megvalósítását kérte: egységtesztek a CSV-validáláshoz és a havi összesítéshez, HTTP-integrációs teszt az ismételt feltöltéshez, a hónaphatárokhoz és a hibás import javításához. A GPT 6.2 Sol elkészítette a kért teszteket.
 
 A felhasználó átnézte a teszteket, és kérte, hogy a CSV-tesztekben külön függvény állítsa össze a tesztfájl tartalmát. A GPT 6.2 Sol bevezette a `csv_content()` függvényt, így a tesztesetekben közvetlenül látszanak az ellenőrzött adatsorok.
+
+## 2026. december 12. – DevSecOps és kiadási artifactok
+
+A felhasználó a közös API- és Worker-image Trivy-vizsgálatát, CycloneDX SBOM-ját, a forráskód titokkeresését és a főági GHCR-kiadást kérte commitazonosítós címkével és digest szerinti telepítéssel. A GPT 6.2 Sol úgy bővítette a CI-t, hogy ugyanazt az image-et tesztelje, vizsgálja és publikálja. Az eredeti megoldás a Trivy által jelzett javítható találatok miatt a Debian-csomagokat is frissítette az image építésekor. [CI-workflow](.github/workflows/tests.yml)
+
+A felhasználó utólag kérte a Debian-csomagfrissítés eltávolítását és a hivatalos Python 3.12.16 / Alpine 3.25 alapimage használatát. Az erre épített alkalmazás-image átment a HTTP-integrációs teszten. A Trivy 0 javítható HIGH vagy CRITICAL találatot jelzett, a CycloneDX SBOM pedig 57 összetevőt tartalmazott. [Dockerfile](Dockerfile)
