@@ -13,3 +13,9 @@ A működést a felhasználó is ellenőrizte. A naplóban szereplő Docker Comp
 | A dev és a prod elkülönítése | A `deploy/init-secrets.sh` környezetenként külön véletlen jelszót készít. A Compose a PostgreSQL-t a saját projekt belső hálózatához csatlakoztatja. | A dev konténerek újralétrehozása után devben 2500 Ft, prodon 0 Ft volt a decemberi összeg. A dev feladatazonosítója prodon `404` választ adott. |
 
 A próba megismételhető a [helyi ellenőrző szkripttel](tests/phase1_smoke.py).
+
+## 2026. december 12. – Automatizált tesztek
+
+A felhasználó az alábbi tesztek megvalósítását kérte: egységtesztek a CSV-validáláshoz és a havi összesítéshez, HTTP-integrációs teszt az ismételt feltöltéshez, a hónaphatárokhoz és a hibás import javításához. A GPT 6.2 Sol elkészítette a kért teszteket.
+
+A felhasználó átnézte a teszteket, és kérte, hogy a CSV-tesztekben külön függvény állítsa össze a tesztfájl tartalmát. A GPT 6.2 Sol bevezette a `csv_content()` függvényt, így a tesztesetekben közvetlenül látszanak az ellenőrzött adatsorok.

@@ -159,6 +159,21 @@ curl -fsS "$BASE/summary?month=2026-12"
 
 A javított fájl eredménye `COMPLETED`, `inserted_rows: 2` és `skipped_rows: 0`. A havi tételszám `5`, a teljes összeg `3200` Ft.
 
+## Automatizált tesztek
+
+Az egységtesztekhez Python 3.12 és a `venv` modul szükséges. A tesztek ellenőrzik a CSV-validálást, a havi lekérdezés dátumparamétereit és az összesítést. Az egységtesztek adatbázis nélkül futnak.
+
+```sh
+python3 -m venv .venv
+. .venv/bin/activate
+python -m pip install -r requirements-test.txt
+python -m pytest -v
+```
+
+Az integrációs teszthez ugyanebben a virtuális környezetben futtasd a `sh tests/run_e2e.sh` parancsot. A szkript az API-t és a Workert a közös alkalmazás-image-ből, friss PostgreSQL-adatbázissal indítja el. A teszt HTTP-n, importonként legfeljebb 15 másodpercig vár a végállapotra. Ellenőrzi az ismételt feltöltést, a hónaphatárokat, valamint a hibás fájl elutasítását és javítását. A naplóban a feltöltés, az eredmény és a havi összeg is látszik. A szkript a futás végén eltávolítja a tesztkörnyezetet az adatbáziskötettel együtt.
+
+A GitHub Actions [teszt-workflow-ja](.github/workflows/tests.yml) minden push és pull request esetén futtatja mindkét tesztcsomagot. Teszthiba vagy időtúllépés esetén a `tests` job sikertelen, és a kiadási job erre a sikeres ellenőrzésre épülhet.
+
 ## Az első fázis ellenőrzése
 
 Üres adatbázissal induló dev és prod példányokon futtasd a `python3 tests/phase1_smoke.py` parancsot. A próba szintetikus adatokat ír devbe, újralétrehozza a dev konténereket a kötet megtartásával, és ellenőrzi a prod elkülönítését.
@@ -170,4 +185,4 @@ Az [AI-napló](AI.md) bemutatja, milyen kódot és dokumentációt készített a
 | `src/` | FastAPI, webes felület, CSV-validálás és Worker |
 | `samples/` | Szintetikus CSV-k |
 | `deploy/` | Környezeti konfiguráció, séma és jelszó-előkészítés |
-| `tests/` | Futtatható ellenőrzés |
+| `tests/` | Egységtesztek, HTTP-integrációs teszt és környezeti próba |
