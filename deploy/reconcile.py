@@ -53,6 +53,15 @@ def run(*args, timeout=30, check=True):
     return result
 
 
+def dev_is_paused(path):
+    with path.open("a") as lock:
+        try:
+            fcntl.flock(lock, fcntl.LOCK_SH | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return True
+    return False
+
+
 def deploy(environment, project_prefix, commit):
     project = f"{project_prefix}-{environment}"
     compose = ("docker", "compose", "-f", "compose.yaml", "-p", project,
@@ -145,8 +154,12 @@ def main():
             if commit != run("git", "rev-parse", "HEAD").stdout.strip():
                 run("git", "switch", "--detach", commit)
 
+            dev_pause = git_dir / f"kiadasor-{options.project_prefix}-dev.pause"
             failed = False
             for environment in (options.environment,) if options.environment else ("dev", "prod"):
+                if environment == "dev" and dev_is_paused(dev_pause):
+                    log(commit=commit, environment="dev", project=f"{options.project_prefix}-dev", status="paused")
+                    continue
                 try:
                     deploy(environment, options.project_prefix, commit)
                 except (OSError, ValueError, KeyError, RuntimeError, subprocess.TimeoutExpired) as error:

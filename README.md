@@ -227,6 +227,15 @@ python3 -m venv "$HOME/.venvs/kiadasor-ansible"
 
 A playbook percenkénti telepítést ütemez a dev és a prod környezethez. Az eredmény a `~/.local/share/kiadasor/reconcile.log` fájlban követhető.
 
+## Worker-kiesés és PostgreSQL-visszaállítás
+
+Szintetikus dev adatokkal, futó Prometheusszal és Grafanával, friss telepítési klónnal próbáld ki. A futtatás előtt állítsd le a helyi Compose-figyelést, ha aktív.
+
+```sh
+python3 -u tests/phase7_recovery.py "$HOME/kiadasor-deploy" --project-prefix kiadasor
+```
+
+[Mérési napló](evidence/phase7-2026-12-13-local.log) · [Grafana-képernyőkép](evidence/phase7-2026-12-13-grafana.png)
 
 ## Az első fázis ellenőrzése
 

@@ -40,4 +40,15 @@ A Codex (GPT-6.2 Sol) localhost Ansible-playbookot készített. A telepítő a D
 
 A Codex (GPT-6.2 Sol) az útvonalsablon és a válaszkód alapján címkézte a HTTP-számlálót. Az SLI két előre inicializált számlálóját a Prometheus már forgalom előtt gyűjti, így az első 5xx is mérhető. Az API közvetlenül a PostgreSQL-ből olvassa a feladatszámot, a JSON-naplók a `job_id` alapján kapcsolhatók össze. [Metrikák](src/kiadasor/observability.py) · [Tesztek](tests/unit/test_metrics.py)
 
+## 2026. december 13. – Megbízhatóság és helyreállítás
+
+A felhasználó az alábbi funkciók megvalósítását kérte:
+
+- A dev automatikus telepítésének ideiglenes szüneteltetése, hogy az ütemező a próba közben ne indítsa vissza a Workert.
+- Öt egyedi, egyenként 100 Ft-os decemberi tétel befogadása leállított Worker mellett. Az API maradjon elérhető, a havi összeg maradjon azonos, és az öt várakozó feladat a Grafanán is jelenjen meg.
+- A Worker újraindítása és a feldolgozási idő mérése. Mind az öt import érjen `COMPLETED` állapotba, a sor ürüljön ki, a decemberi tételszám öttel, az összeg 500 Ft-tal nőjön.
+- Az ismételt feltöltés ellenőrzése. Az eredmény 0 új és 1 kihagyott sor legyen, a havi összeg maradjon azonos, majd a dev automatikus telepítése indulhasson újra.
+- `pg_dump` mentés készítése a dev köteten kívülre és visszaállítása külön, üres tesztadatbázisba. A próba hasonlítsa össze a tételszámot, a decemberi összeget és az öt feladat állapotát, mérje a visszaállítás idejét, és rögzítse a mentés utáni adatvesztés kockázatát.
+
+A Codex (GPT-6.2 Sol) a meglévő telepítő zárolását használta, hogy az éppen futó ciklus befejeződjön a Worker leállítása előtt. A külön szüneteltetési zár a kiválasztott dev projektre vonatkozik, és a próbafolyamat befejezésekor felszabadul. A próba a Grafana adatforrásából olvassa vissza a feladatsor állapotát, és a mentést egy frissen létrehozott tesztadatbázisba tölti. [Helyreállítási próba](tests/phase7_recovery.py) · [Telepítőszkript](deploy/reconcile.py)
 
