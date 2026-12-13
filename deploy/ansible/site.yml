@@ -1,0 +1,226 @@
+---
+- name: Kiadásőr telepítési gazdagép előkészítése
+  hosts: localhost
+  connection: local
+  gather_facts: false
+  become: false
+
+  vars:
+    kiadasor_repo: https://github.com/squasheland/devops_msc_2026.git
+    kiadasor_checkout: "{{ ansible_facts.user_dir }}/kiadasor-deploy"
+    kiadasor_state_dir: "{{ ansible_facts.user_dir }}/.local/share/kiadasor"
+    kiadasor_password_source: "{{ playbook_dir }}/../secrets"
+    kiadasor_project_prefix: kiadasor
+    kiadasor_target: all
+    kiadasor_schedule_enabled: true
+    kiadasor_path: "{{ lookup('ansible.builtin.env', 'HOME') }}/.local/bin:/usr/local/bin:/usr/bin:/bin"
+    kiadasor_password_dir: "{{ kiadasor_checkout }}/deploy/secrets"
+    kiadasor_log: "{{ kiadasor_state_dir }}/reconcile.log"
+
+  environment:
+    PATH: "{{ kiadasor_path }}"
+    GIT_TERMINAL_PROMPT: "0"
+    GIT_SSH_COMMAND: ssh -o BatchMode=yes
+
+  tasks:
+    - name: A GitOps cron-bejegyzés eltávolítása letiltáskor
+      ansible.builtin.cron:
+        name: "Kiadásőr GitOps ({{ kiadasor_project_prefix }})"
+        state: absent
+      when: not (kiadasor_schedule_enabled | bool)
+
+    - name: A playbook befejezése a cron-bejegyzés letiltása után
+      ansible.builtin.meta: end_play
+      when: not (kiadasor_schedule_enabled | bool)
+
+    - name: A telepítési gazdagép adatainak lekérdezése
+      ansible.builtin.setup:
+
+    - name: Ubuntu és telepítési beállítások ellenőrzése
+      ansible.builtin.assert:
+        that:
+          - ansible_facts.distribution == 'Ubuntu'
+          - ansible_facts.distribution_version is version('24.04', '>=')
+          - ansible_version.full is version('2.19', '>=')
+          - kiadasor_checkout.startswith('/')
+          - kiadasor_state_dir.startswith('/')
+          - (kiadasor_checkout | realpath) != ((playbook_dir ~ '/../..') | realpath)
+          - kiadasor_project_prefix is match('^[a-z0-9][a-z0-9_-]*$')
+          - kiadasor_target in ['all', 'dev', 'prod']
+          - (kiadasor_checkout ~ kiadasor_state_dir ~ kiadasor_path) is not search('[%\r\n]')
+        fail_msg: Ellenőrizd az Ubuntu és az Ansible verzióját, valamint a külön telepítési klón és a cron beállításait.
+
+    - name: Git, Python, OpenSSL és a futó cron ellenőrzése
+      ansible.builtin.command:
+        argv: "{{ item }}"
+      loop:
+        - [git, --version]
+        - [python3, --version]
+        - [openssl, version]
+        - [/usr/sbin/service, cron, status]
+      changed_when: false
+
+    - name: Docker Engine elérésének és verziójának ellenőrzése
+      ansible.builtin.command:
+        argv: [docker, version, --format, "{% raw %}{{.Server.Version}}{% endraw %}"]
+      register: docker_engine
+      changed_when: false
+
+    - name: Docker Compose verziójának ellenőrzése
+      ansible.builtin.command:
+        argv: [docker, compose, version, --short]
+      register: docker_compose
+      changed_when: false
+
+    - name: Docker verziókövetelmények ellenőrzése
+      ansible.builtin.assert:
+        that:
+          - (docker_engine.stdout | regex_search('[0-9]+\.[0-9]+\.[0-9]+')) is version('24.0.0', '>=')
+          - (docker_compose.stdout | regex_search('[0-9]+\.[0-9]+\.[0-9]+')) is version('2.32.0', '>=')
+        fail_msg: Legalább Docker Engine 24.0.0 és Docker Compose 2.32.0 szükséges.
+
+    - name: Telepítési, mentési és naplókönyvtárak előkészítése
+      ansible.builtin.file:
+        path: "{{ item }}"
+        state: directory
+        mode: "0700"
+      loop:
+        - "{{ kiadasor_checkout }}"
+        - "{{ kiadasor_state_dir }}"
+        - "{{ kiadasor_state_dir }}/backups"
+
+    - name: Külön telepítési klón létrehozása
+      ansible.builtin.git:
+        repo: "{{ kiadasor_repo }}"
+        dest: "{{ kiadasor_checkout }}"
+        version: main
+        single_branch: true
+        update: false
+        force: false
+
+    - name: A klón gyökerének, origin címének és tiszta állapotának ellenőrzése
+      ansible.builtin.command:
+        argv: "{{ item }}"
+        chdir: "{{ kiadasor_checkout }}"
+      loop:
+        - [git, rev-parse, --show-toplevel]
+        - [git, config, --get, remote.origin.url]
+        - [git, status, --porcelain]
+      register: checkout_checks
+      changed_when: false
+
+    - name: A telepítési klón ellenőrzése módosítás előtt
+      ansible.builtin.assert:
+        that:
+          - checkout_checks.results[0].stdout == (kiadasor_checkout | realpath)
+          - checkout_checks.results[1].stdout == kiadasor_repo
+          - checkout_checks.results[2].stdout == ''
+        fail_msg: A telepítési klón gyökerét, origin címét és tiszta állapotát ellenőrizd.
+
+    - name: A telepítési klón HEAD állapotának lekérdezése
+      ansible.builtin.command:
+        argv: [git, symbolic-ref, --quiet, HEAD]
+        chdir: "{{ kiadasor_checkout }}"
+      register: checkout_head
+      changed_when: false
+      failed_when: checkout_head.rc not in [0, 1]
+
+    - name: Leválasztott HEAD beállítása a telepítő számára
+      ansible.builtin.command:
+        argv: [git, switch, --detach]
+        chdir: "{{ kiadasor_checkout }}"
+      when: checkout_head.rc == 0
+
+    - name: A telepítőszkript ellenőrzése a klónban
+      ansible.builtin.command:
+        argv: [test, -r, "{{ kiadasor_checkout }}/deploy/reconcile.py"]
+      changed_when: false
+
+    - name: A jelszókönyvtár hozzáférésének korlátozása
+      ansible.builtin.file:
+        path: "{{ kiadasor_password_dir }}"
+        state: directory
+        mode: "0700"
+
+    - name: Meglévő PostgreSQL-kötetek lekérdezése
+      ansible.builtin.command:
+        argv: [docker, volume, ls, --quiet]
+      register: docker_volumes
+      changed_when: false
+
+    - name: Adatbázis-jelszófájlok meglétének ellenőrzése
+      ansible.builtin.command:
+        argv: [test, -s, "{{ item }}"]
+      loop:
+        - "{{ kiadasor_password_dir }}/dev-db-password.txt"
+        - "{{ kiadasor_password_dir }}/prod-db-password.txt"
+        - "{{ kiadasor_password_source }}/dev-db-password.txt"
+        - "{{ kiadasor_password_source }}/prod-db-password.txt"
+      register: password_files
+      changed_when: false
+      failed_when: password_files.rc not in [0, 1]
+
+    - name: Meglévő adatbáziskötetek csak a hozzájuk tartozó jelszóval vehetők át
+      ansible.builtin.assert:
+        that:
+          - (kiadasor_project_prefix ~ '-dev_database') not in docker_volumes.stdout_lines or
+            password_files.results[0].rc == 0 or password_files.results[2].rc == 0
+          - (kiadasor_project_prefix ~ '-prod_database') not in docker_volumes.stdout_lines or
+            password_files.results[1].rc == 0 or password_files.results[3].rc == 0
+        fail_msg: Egy meglévő adatbáziskötethez hiányzik a jelszófájl. Add meg a korábbi fájlok könyvtárát a kiadasor_password_source változóban.
+
+    - name: Hiányzó jelszófájlok átvétele vagy előállítása felülírás nélkül
+      ansible.builtin.shell: |
+        set -eu
+        if [ ! -e "$DESTINATION" ] && [ ! -L "$DESTINATION" ]; then
+            temporary=$(mktemp "$DESTINATION.XXXXXX")
+            trap 'rm -f -- "$temporary"' EXIT
+            if [ -f "$SOURCE" ]; then
+                cp -- "$SOURCE" "$temporary"
+                test -s "$temporary"
+            else
+                openssl rand -hex 32 > "$temporary"
+            fi
+            # Compose bind mounts retain file permissions. The parent stays private.
+            chmod 0644 "$temporary"
+            if ln -T -- "$temporary" "$DESTINATION"; then
+                printf '%s\n' created
+            fi
+        fi
+        test ! -L "$DESTINATION" && test -f "$DESTINATION" && test -r "$DESTINATION" && test -s "$DESTINATION"
+      environment:
+        SOURCE: "{{ kiadasor_password_source }}/{{ item }}-db-password.txt"
+        DESTINATION: "{{ kiadasor_password_dir }}/{{ item }}-db-password.txt"
+      loop: [dev, prod]
+      register: password_setup
+      changed_when: password_setup.stdout == 'created'
+      no_log: true
+
+    # Compose bind mounts retain file permissions. The parent stays private.
+    - name: A jelszófájlok olvasási jogának beállítása a konténerekhez
+      ansible.builtin.file:
+        path: "{{ kiadasor_password_dir }}/{{ item }}-db-password.txt"
+        state: file
+        mode: "0644"
+        follow: false
+      loop: [dev, prod]
+
+    - name: Privát telepítési napló előkészítése
+      ansible.builtin.file:
+        path: "{{ kiadasor_log }}"
+        state: touch
+        mode: "0600"
+        access_time: preserve
+        modification_time: preserve
+
+    - name: Percenkénti GitOps futtatás beállítása a felhasználó crontabjában
+      ansible.builtin.cron:
+        name: "Kiadásőr GitOps ({{ kiadasor_project_prefix }})"
+        minute: "*"
+        state: present
+        job: >-
+          PATH={{ kiadasor_path | quote }}
+          python3 {{ (kiadasor_checkout ~ '/deploy/reconcile.py') | quote }}
+          {{ kiadasor_checkout | quote }}{{ '' if kiadasor_target == 'all' else ' ' ~ kiadasor_target }}
+          --project-prefix {{ kiadasor_project_prefix | quote }}
+          >> {{ kiadasor_log | quote }} 2>&1

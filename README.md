@@ -53,6 +53,7 @@ docker compose down
 
 Futtasd a fenti jelszó-előkészítést, majd indítsd el a dev példányt a fejlesztői Compose-kiegészítéssel. A fájlfigyeléshez Docker Compose 2.32.0 vagy újabb szükséges. A helyi fejlesztői konfiguráció és a GitOps dev telepítés ugyanazt a Compose-projektet használja, ezért a fájlfigyeléshez szüneteltesd a dev automatikus telepítését.
 
+```sh
 docker compose -f compose.yaml -f deploy/compose.dev.yaml \
     -p kiadasor-dev --env-file deploy/dev.env up --build -d --wait
 ```
@@ -193,46 +194,20 @@ A `publish` job csak a `main` ágra érkező push után és sikeres ellenőrzés
 | `release-metadata-…` | `release.json`, a commit, a címke, a digest és a teljes telepítési hivatkozás |
 
 
-## Automatikus telepítés Gitből
+## Automatikus telepítés Gitből Ansible-lel
 
-A [dev konfiguráció](deploy/dev.env) és a [prod konfiguráció](deploy/prod.env) az adott környezet közös API- és Worker-image-ét rögzíti. Új kiadáshoz a sikeres CI-futás `release.json` fájljának `image` mezőjét írd az érintett környezet `APP_IMAGE` változójába.
-
-A telepítőnek Git, Python 3 és Docker Compose kell. Hozz létre egy külön klónt a Docker gazdagépen elérhető könyvtárban. A telepítő ezt a klónt állítja át a letöltött főági commitra minden futáskor.
+A telepítéshez Ubuntu 24.04 vagy újabb (WSL2 alatt is), Docker Engine 24.0 vagy újabb és Docker Compose 2.32 vagy újabb kell. A klón gyökérkönyvtárából futtasd az alábbi parancsokat a Dockerhez hozzáférő felhasználóval. Meglévő adatbáziskötetek átvételekor helyezd az eredeti jelszófájlokat a `deploy/secrets/` könyvtárba.
 
 ```sh
-DEPLOY_DIR="$HOME/kiadasor-deploy"
-git clone --branch main --single-branch https://github.com/squasheland/devops_msc_2026.git "$DEPLOY_DIR"
-git -C "$DEPLOY_DIR" switch --detach
+sudo apt install git openssl cron python3-venv
+sudo service cron start
+python3 -m venv "$HOME/.venvs/kiadasor-ansible"
+"$HOME/.venvs/kiadasor-ansible/bin/python" -m pip install ansible-core==2.19.10
+"$HOME/.venvs/kiadasor-ansible/bin/ansible-playbook" -i localhost, deploy/ansible/site.yml
 ```
 
-A meglévő dev és prod adatbáziskötetek átvételéhez másold át a hozzájuk tartozó jelszófájlokat a korábbi klónból. Friss környezetben az inicializáló szkript létrehozza őket. Az alábbi parancsok a fejlesztői klón gyökeréből futtathatók.
+A playbook percenkénti telepítést ütemez a dev és a prod környezethez. Az eredmény a `~/.local/share/kiadasor/reconcile.log` fájlban követhető.
 
-```sh
-install -d -m 700 "$DEPLOY_DIR/deploy/secrets"
-for environment in dev prod; do
-    source="deploy/secrets/$environment-db-password.txt"
-    target="$DEPLOY_DIR/$source"
-    if [ -f "$source" ] && [ ! -e "$target" ]; then
-        install -m 644 "$source" "$target"
-    fi
-done
-sh "$DEPLOY_DIR/deploy/init-secrets.sh"
-```
-
-A telepítő percenkénti futtatásához indítsd el az alábbi ciklust egy külön terminálban. A `Ctrl+C` leállítja a ciklust. A sikeres futásnál a napló `health=ok` mellett megadja a konfiguráció commitját, a digestet és a két futó szolgáltatás verzióját. A telepítő a Worker konténeréből ellenőrzi, hogy a Worker PostgreSQL-kapcsolata tartja-e a feldolgozási zárat. Hibánál a következő futás újra lekéri és alkalmazza a kívánt állapotot. Ha csak a prod környezetet szeretnéd szinkronizálni, add meg a `prod` argumentumot a klón útvonala után. [PostgreSQL zárolási állapot](https://www.postgresql.org/docs/17/view-pg-locks.html)
-
-```sh
-DEPLOY_PROJECT_PREFIX=${DEPLOY_PROJECT_PREFIX:-kiadasor}
-DEPLOY_LOG=${DEPLOY_LOG:-"$HOME/kiadasor-deploy.log"}
-while :; do
-    started=$(date +%s)
-    python3 "$DEPLOY_DIR/deploy/reconcile.py" "$DEPLOY_DIR" --project-prefix "$DEPLOY_PROJECT_PREFIX" || :
-    remaining=$((60 - ($(date +%s) - started)))
-    if [ "$remaining" -gt 0 ]; then
-        sleep "$remaining"
-    fi
-done >> "$DEPLOY_LOG" 2>&1
-```
 
 ## Az első fázis ellenőrzése
 
@@ -244,5 +219,5 @@ Az [AI-napló](AI.md) bemutatja, milyen kódot és dokumentációt készített a
 | --- | --- |
 | `src/` | FastAPI, webes felület, CSV-validálás és Worker |
 | `samples/` | Szintetikus CSV-k |
-| `deploy/` | Környezeti konfiguráció, séma és jelszó-előkészítés |
+| `deploy/` | Környezeti konfiguráció, séma, jelszó-előkészítés és Ansible-playbook |
 | `tests/` | Egységtesztek, HTTP-integrációs teszt és környezeti próba |

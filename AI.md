@@ -29,3 +29,10 @@ A felhasználó utólag kérte a Debian-csomagfrissítés eltávolítását és 
 ## 2026. december 12. – GitOps és visszaállítás
 
 A Codex (GPT-6.2 Sol) külön telepítési klónt és környezetenkénti GHCR-digestet használt a kívánt állapot rögzítésére. A telepítő a futó konténerek image-azonosítóját is ellenőrzi, és az API válaszából, illetve a Worker aktuális indulási naplójából kiolvasott verziókat összeveti az image címkéjén szereplő commitazonosítóval. [Telepítőszkript](deploy/reconcile.py)
+
+## 2026. december 13. – IaC és konfigurációkezelés Ansible-lel
+
+A felhasználó az alábbiak megvalósítását kérte: Ubuntu vagy WSL gazdagép előfeltétele, a külön telepítési klón és a mentési könyvtár előkészítése, a meglévő adatbázis-jelszófájlok megőrzése, a percenkénti futtatásra és az idempotencia ellenőrzése.
+
+A Codex (GPT-6.2 Sol) localhost Ansible-playbookot készített. A telepítő a Dockerhez már hozzáférő felhasználó crontabjából fut. A playbook a meglévő jelszófájlt megtartja, és csak hiányzó fájlt vesz át vagy hoz létre egy privát könyvtárban. Meglévő adatbáziskötethez az eredeti jelszófájlt kéri. A WSL-es cron indítása és a futtatás lépései a README-be kerültek. [Ansible-playbook](deploy/ansible/site.yml) · [Futtatás](README.md#automatikus-telepítés-gitből-ansible-lel)
+
