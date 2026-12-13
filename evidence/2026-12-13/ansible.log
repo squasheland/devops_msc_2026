@@ -1,0 +1,25 @@
+2026-12-13 – Ubuntu 26.04, ansible-core 2.19.10, Docker 29.10.0, Compose 5.8.1
+Git-forrás: a main ág friss helyi klónja (file://), külön telepítési klónnal.
+commit=b9e4bc12ff61fff6a62bd62eb075f2a0c2246d8f
+playbook_sha256=979bb4f0215ae79c5eac558f00a600b5cf6dbf4d3938505b4bcad499a5f36351
+Az ideiglenes könyvtár helyén <tmp> szerepel. A tools könyvtárban a docker parancs a próba saját Docker Engine-jét használta.
+
+Első futás
+PLAY RECAP *********************************************************************
+localhost                  : ok=21   changed=7    unreachable=0    failed=0    skipped=1    rescued=0    ignored=0
+
+Második futás
+PLAY RECAP *********************************************************************
+localhost                  : ok=20   changed=0    unreachable=0    failed=0    skipped=2    rescued=0    ignored=0
+
+Futás cronból
+#Ansible: Kiadásőr GitOps (kiadasor-check5)
+* * * * * PATH=<tmp>/tools:/usr/local/bin:/usr/bin:/bin python3 <tmp>/deployment/deploy/reconcile.py <tmp>/deployment --project-prefix kiadasor-check5 >> <tmp>/state/reconcile.log 2>&1
+2026-12-13T19:35:01+01:00 commit=b9e4bc12ff61fff6a62bd62eb075f2a0c2246d8f environment=dev project=kiadasor-check5-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf status=deploying
+2026-12-13T19:35:15+01:00 commit=b9e4bc12ff61fff6a62bd62eb075f2a0c2246d8f environment=dev project=kiadasor-check5-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf api_version=860ae6b59195e60bf5c5405926d002175d8943c4 worker_version=860ae6b59195e60bf5c5405926d002175d8943c4 health=ok
+2026-12-13T19:35:15+01:00 commit=b9e4bc12ff61fff6a62bd62eb075f2a0c2246d8f environment=prod project=kiadasor-check5-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 status=deploying
+2026-12-13T19:35:34+01:00 commit=b9e4bc12ff61fff6a62bd62eb075f2a0c2246d8f environment=prod project=kiadasor-check5-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 api_version=0d92f4463dec25481449133006f545e18c9fe711 worker_version=0d92f4463dec25481449133006f545e18c9fe711 health=ok
+
+A próba ütemezésének eltávolítása
+PLAY RECAP *********************************************************************
+localhost                  : ok=1    changed=1    unreachable=0    failed=0    skipped=0    rescued=0    ignored=0

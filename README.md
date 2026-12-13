@@ -2,6 +2,27 @@
 
 A Kiadásőr aszinkron CSV-importáló és kiadásösszesítő. A magyar nyelvű webes felületen feltölthetsz tranzakciófájlt, követheted a feldolgozást, és hónap szerint lekérheted a kiadásaidat.
 
+## Beadási ellenőrzés – 2026. december 13.
+
+A [`b9e4bc1` forrásverzió](https://github.com/squasheland/devops_msc_2026/commit/b9e4bc12ff61fff6a62bd62eb075f2a0c2246d8f) friss klónból, üres adatbázissal elindult. A [GitHub Actions futás](https://github.com/squasheland/devops_msc_2026/actions/runs/49147076082) mind a négy feladata sikerült. A Gitleaks nem talált titkot. A HTTP-teszt az importtól a hibás fájl javításáig ellenőrizte a teljes folyamatot.
+
+| Értékelési terület | Ellenőrzött eredmény | Bizonyíték |
+| --- | --- | --- |
+| Architektúra | Az API a Worker kiesésekor is fogad importot. A PostgreSQL megőrzi a sort. | [Adatút](#az-adatok-útja) · [Worker-próba](evidence/2026-12-13/recovery.log) |
+| Helyi környezet | A dev konténerek újralétrehozása után megmaradt 2500 Ft. Prodon 0 Ft és a dev feladatra HTTP 404 volt a válasz. | [Compose-próba](evidence/2026-12-13/compose.log) |
+| Tesztek és CI | 34 egységteszt és 1 HTTP-integrációs teszt sikerült. A hibás sor után 2500 Ft, javítás után 3200 Ft volt az összeg. | [CI-napló](evidence/2026-12-13/ci.log) · [Teszteset](tests/e2e/test_import_workflow.py) |
+| Kiadás és biztonság | 0 titoktalálat, 0 javítható HIGH vagy CRITICAL találat, 58 SBOM-összetevő. A digest alapján sikerült a névtelen letöltés. | [Gitleaks](evidence/2026-12-13/gitleaks.json) · [Trivy](evidence/2026-12-13/trivy.json) · [Kiadási szűrés](evidence/2026-12-13/trivy-gate.json) · [SBOM](evidence/2026-12-13/sbom.cdx.json) · [Kiadás](evidence/2026-12-13/release.json) |
+| Telepítés és visszaállítás | A prod A → B → A váltásakor megmaradt a kötet és a 2500 Ft-os összeg. | [Verziók és HTTP-válaszok](evidence/2026-12-13/gitops.log) |
+| CD/GitOps | A Gitben rögzített digestet az ütemezett telepítő alkalmazta. Az API és a Worker verziója mindkét környezetben egyezett. | [Telepítő](deploy/reconcile.py) · [Cron-napló](evidence/2026-12-13/ansible.log) |
+| IaC és konfiguráció | Az Ansible második futása változatlan bemenettel `changed=0` és `failed=0` eredményt adott. | [Playbook](deploy/ansible/site.yml) · [Két futás](evidence/2026-12-13/ansible.log) |
+| Megfigyelhetőség | 10 perc alatt 120 kérésből 120 zárult 5xx nélkül. A 100%-os SLI elérte a 99%-os célt. | [PromQL és naplók](evidence/2026-12-13/slo.log) · [Grafana](evidence/phase6-2026-12-13-grafana.png) |
+| Helyreállítás | A várakozó feladatok száma 0 → 5 → 0 volt. Mind az öt import befejeződött. A visszaállított adatok egyeztek a mentés előttiekkel. | [Mérések](evidence/2026-12-13/recovery.log) · [Grafana](evidence/phase7-2026-12-13-grafana.png) |
+| AI-támogatás | A napló összekapcsolja a döntéseket a tesztekkel és a mért eredményekkel. | [AI-napló](AI.md) |
+
+A kiadási jelentések a `b9e4bc1` image-hez tartoznak. A teljes Trivy-vizsgálat a `pip` csomagnál öt MEDIUM és egy LOW találatot jelzett. A két mentett Trivy-jelentésből a `Metadata.ImageConfig` mezőt hagytuk el, mert a Gitleaks az alapimage nyilvános GPG-ujjlenyomatát API-kulcsként jelölte. Az összes vizsgálati eredmény megmaradt.
+
+A verzióváltási, SLO- és helyreállítási naplókban az adott méréshez tartozó commit vagy alapcommit szerepel. A Grafana-képek az eredeti méréseket mutatják. A helyreállítási napló végén a friss klónból végzett ismétlés is olvasható.
+
 ## Az adatok útja
 
 ```mermaid
@@ -21,6 +42,8 @@ flowchart LR
 ```
 
 A PostgreSQL tartós feladatsorként működik, így az API a Worker leállása alatt is fogad feltöltéseket. Környezetenként egy Worker dolgozik. Induláskor a PostgreSQL-ben munkamenetzárat szerez, majd visszaállítja a félbemaradt `PROCESSING` feladatokat `PENDING` állapotba. A fájl teljes ellenőrzése megelőzi a beszúrást. Az egyedi azonosítójú tételek és a sikeres feladat eredménye egyszerre válnak láthatóvá.
+
+A legfeljebb 1 MiB-os fájlokhoz és az egyetlen feldolgozóhoz elegendő a PostgreSQL feladatsora. Így a fájl befogadásához és a feladat létrehozásához egyetlen tranzakció elég. Az egygépes telepítésnél a Compose kezeli a konténereket, hálózatokat és köteteket. Az Ansible a gazdagépen készíti elő a klónt, a jelszófájlokat és az ütemezést.
 
 ## Indítás friss klónból
 
@@ -200,6 +223,13 @@ docker compose --env-file /dev/null -f compose.yaml -f deploy/compose.observabil
 
 A Grafana bejelentkezés nélkül megnyitható. A dashboard az üzleti kérések számát, az 5xx hibaarányt, a p95 válaszidőt és az importfeladatok állapotonkénti számát mutatja.
 
+Az SLI az 5xx nélkül kiszolgált üzleti API-kérések aránya. A `/health` és a `/metrics` kimarad a mérésből. Az SLO legalább 99% tíz perc alatt, legalább 100 kérésből. A próba előtt várd meg, amíg a Prometheus eléri az API-t. A mérés közben csak a teszt küldjön üzleti kéréseket erre a példányra. A `202` a befogadást jelzi, a feldolgozás eredményét a feladat végállapota igazolja.
+
+```sh
+python3 tests/phase6_slo.py --api http://127.0.0.1:8003
+docker compose --env-file /dev/null -f compose.yaml -f deploy/compose.observability.yaml -p kiadasor-observe down
+```
+
 ## DevSecOps és konténerkiadás
 
 A Trivy a tesztelt image-ről teljes JSON-jelentést és CycloneDX SBOM-ot készít. A javítással rendelkező `HIGH` vagy `CRITICAL` találat az alapimage rendszercsomagjai és a Python-függőségek esetében is blokkolja a kiadást. A Gitleaks a vizsgált commitig követi a Git-előzményeket és titoktalálat esetén szintén blokkol. A feltöltött Gitleaks-jelentés csak a találatok azonosításához szükséges metaadatokat tartalmazza. [Trivy image vizsgálat](https://trivy.dev/docs/latest/guide/references/configuration/cli/trivy_image/) · [Gitleaks](https://github.com/gitleaks/gitleaks)
@@ -227,15 +257,36 @@ python3 -m venv "$HOME/.venvs/kiadasor-ansible"
 
 A playbook percenkénti telepítést ütemez a dev és a prod környezethez. Az eredmény a `~/.local/share/kiadasor/reconcile.log` fájlban követhető.
 
+A telepítő a külön klónban lekéri az `origin/main` állapotát, ellenőrzi a Compose-konfigurációt és a rögzített digestet, majd építés nélkül elindítja a szolgáltatásokat. Az API verzióját a `/health` válaszából olvassa ki. A Worker konténerében ellenőrzi a verziót és a feldolgozáshoz szükséges adatbáziszárat. Hibánál a következő ciklus újra próbálkozik.
+
+A [dev konfiguráció](deploy/dev.env) a B kiadást (`860ae6b`), a [prod konfiguráció](deploy/prod.env) az A kiadást (`0d92f44`) rögzíti. A próba során előbb a dev digestje változott (`00d29ff`), majd a prodé (`1fcab21`). A prod módosítását a `8bf6662` revert vonta vissza. A két kiadás azonos sémát használ, ezért az alkalmazás visszaállításához elegendő volt a korábbi digest. A CI új image-et publikál, a környezetek verzióját a Gitben tárolt digest módosítása váltja át.
+
 ## Worker-kiesés és PostgreSQL-visszaállítás
 
-Szintetikus dev adatokkal, futó Prometheusszal és Grafanával, friss telepítési klónnal próbáld ki. A futtatás előtt állítsd le a helyi Compose-figyelést, ha aktív.
+A próba saját dev projektet, külön klónt és helyben épített image-et használ. A GitOps-próba régebbi kiadásai még nem tartalmazzák a szükséges metrikákat. A következő parancsokat a forrásklón gyökeréből, egy új terminálban futtasd. A `kiadasor-recovery-dev` projektnév legyen szabad.
 
 ```sh
-python3 -u tests/phase7_recovery.py "$HOME/kiadasor-deploy" --project-prefix kiadasor
+set -e
+DEMO=$(mktemp -d)
+git clone --no-local . "$DEMO/deploy"
+sh "$DEMO/deploy/deploy/init-secrets.sh"
+export APP_IMAGE=kiadasor:recovery API_PORT=18071 PROMETHEUS_PORT=19097 GRAFANA_PORT=13007
+demo() {
+    docker compose -p kiadasor-recovery-dev --env-file "$DEMO/deploy/deploy/dev.env" \
+        -f "$DEMO/deploy/compose.yaml" -f "$DEMO/deploy/deploy/compose.observability.yaml" "$@"
+}
+demo up --build -d --wait --wait-timeout 510
+python3 -u tests/phase7_recovery.py "$DEMO/deploy" --project-prefix kiadasor-recovery \
+    --backup-dir "$DEMO/backups"
+demo down
+unset APP_IMAGE API_PORT PROMETHEUS_PORT GRAFANA_PORT
 ```
 
-[Mérési napló](evidence/phase7-2026-12-13-local.log) · [Grafana-képernyőkép](evidence/phase7-2026-12-13-grafana.png)
+A próba a Worker leállítása előtt zárolja a dev telepítést. Az újraindítás után öt új tételt és 500 Ft növekményt vár. Az ismételt feltöltés nem növelheti az összeget. A `pg_dump` mentés a `$DEMO/backups` könyvtárba kerül. A `pg_restore` külön üres adatbázisba tölt, majd a teszt összeveti a tételszámokat, a decemberi összeget és az öt feladat állapotát. A mentés után történt változások ebből a mentésből nem nyerhetők vissza.
+
+A `demo down` megtartja a próba köteteit. Ha új, üres próbát szeretnél, ugyanabban a terminálban a `demo down -v` törli ennek a tesztprojektnek a köteteit.
+
+[Mérési napló](evidence/2026-12-13/recovery.log) · [Grafana-képernyőkép](evidence/phase7-2026-12-13-grafana.png)
 
 ## Az első fázis ellenőrzése
 
@@ -249,3 +300,4 @@ Az [AI-napló](AI.md) bemutatja, milyen kódot és dokumentációt készített a
 | `samples/` | Szintetikus CSV-k |
 | `deploy/` | Környezeti konfiguráció, séma, jelszó-előkészítés és Ansible-playbook |
 | `tests/` | Egységtesztek, HTTP-integrációs teszt és környezeti próba |
+| `evidence/` | CI-eredmények, kiadási jelentések, mérési naplók és Grafana-képek |

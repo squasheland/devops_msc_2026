@@ -1,0 +1,8 @@
+{
+  "commit": "b9e4bc12ff61fff6a62bd62eb075f2a0c2246d8f",
+  "tag": "ghcr.io/squasheland/devops_msc_2026:b9e4bc12ff61fff6a62bd62eb075f2a0c2246d8f",
+  "digest": "sha256:ddd020f981cee62a871bf0967cc1ca5d9ced77066f5d123a15e00aee295a3eb2",
+  "image": "ghcr.io/squasheland/devops_msc_2026@sha256:ddd020f981cee62a871bf0967cc1ca5d9ced77066f5d123a15e00aee295a3eb2",
+  "image_id": "sha256:b575ce4db5bf4e558d59edeb2fed36985bd4552f1c2d18d0921b49c7e97ce99d",
+  "workflow_run": "https://github.com/squasheland/devops_msc_2026/actions/runs/49147076082"
+}

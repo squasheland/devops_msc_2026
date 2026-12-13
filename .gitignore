@@ -13,5 +13,4 @@ backups/
 __pycache__/
 .pytest_cache/
 .venv/
-/evidence/*
-!/evidence/phase4-2026-12-12-local.log
+*Zone.Identifier

@@ -1,0 +1,91 @@
+b9e4bc12ff61fff6a62bd62eb075f2a0c2246d8f
+2026-12-13T19:32:24+01:00
+$ docker compose version
+Docker Compose version v5.8.1
+$ docker compose -f compose.yaml -f deploy/compose.dev.yaml -p kiadasor-dev --env-file deploy/dev.env ps
+NAME                    IMAGE                                                                                             COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+kiadasor-dev-api-1      kiadasor-dev-api                                                                                  "python -m uvicorn k…"   api       24 seconds ago   Up 18 seconds (healthy)   127.0.0.1:8001->8000/tcp
+kiadasor-dev-db-1       postgres:17.10-bookworm@sha256:9b18b78397054fce88a9552e9d5a3ad5bb7fd258c5b3cc1c5028e46373d6ea8f   "docker-entrypoint.s…"   db        24 seconds ago   Up 23 seconds (healthy)   5432/tcp
+kiadasor-dev-worker-1   kiadasor-dev-worker                                                                               "python -m kiadasor.…"   worker    24 seconds ago   Up 18 seconds
+$ docker compose -p kiadasor-prod --env-file deploy/prod.env ps
+NAME                     IMAGE                                                                                             COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+kiadasor-prod-api-1      kiadasor:0.1.0                                                                                    "python -m uvicorn k…"   api       12 seconds ago   Up 6 seconds (healthy)    127.0.0.1:8002->8000/tcp
+kiadasor-prod-db-1       postgres:17.10-bookworm@sha256:9b18b78397054fce88a9552e9d5a3ad5bb7fd258c5b3cc1c5028e46373d6ea8f   "docker-entrypoint.s…"   db        12 seconds ago   Up 12 seconds (healthy)   5432/tcp
+kiadasor-prod-worker-1   kiadasor:0.1.0                                                                                    "python -m kiadasor.…"   worker    12 seconds ago   Up 6 seconds
+GET http://127.0.0.1:8001/health -> 200 {"status": "ok", "version": "0.1.0"}
+GET http://127.0.0.1:8002/health -> 200 {"status": "ok", "version": "0.1.0"}
+GET http://127.0.0.1:8001/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 0, "total_huf": 0, "categories": []}
+GET http://127.0.0.1:8002/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 0, "total_huf": 0, "categories": []}
+$ docker compose -f compose.yaml -f deploy/compose.dev.yaml -p kiadasor-dev --env-file deploy/dev.env stop worker
+ Container kiadasor-dev-worker-1 Stopping
+ Container kiadasor-dev-worker-1 Stopped
+POST http://127.0.0.1:8001/imports [december.csv] -> 202 {"job_id": "75baaeb5-8dde-41cf-a15c-93f1c4fa9a65"}
+GET http://127.0.0.1:8001/imports/75baaeb5-8dde-41cf-a15c-93f1c4fa9a65 -> 200 {"job_id": "75baaeb5-8dde-41cf-a15c-93f1c4fa9a65", "status": "PENDING"}
+GET http://127.0.0.1:8001/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 0, "total_huf": 0, "categories": []}
+$ docker compose -f compose.yaml -f deploy/compose.dev.yaml -p kiadasor-dev --env-file deploy/dev.env exec -T db psql -v ON_ERROR_STOP=1 -U kiadasor -d kiadasor -c UPDATE jobs SET status = 'PROCESSING' WHERE job_id = '75baaeb5-8dde-41cf-a15c-93f1c4fa9a65' AND status = 'PENDING'
+UPDATE 1
+GET http://127.0.0.1:8001/imports/75baaeb5-8dde-41cf-a15c-93f1c4fa9a65 -> 200 {"job_id": "75baaeb5-8dde-41cf-a15c-93f1c4fa9a65", "status": "PROCESSING"}
+$ docker compose -f compose.yaml -f deploy/compose.dev.yaml -p kiadasor-dev --env-file deploy/dev.env start worker
+ Container kiadasor-dev-db-1 Waiting
+ Container kiadasor-dev-db-1 Healthy
+ Container kiadasor-dev-worker-1 Starting
+ Container kiadasor-dev-worker-1 Started
+GET http://127.0.0.1:8001/imports/75baaeb5-8dde-41cf-a15c-93f1c4fa9a65 -> 200 {"job_id": "75baaeb5-8dde-41cf-a15c-93f1c4fa9a65", "status": "COMPLETED", "result": {"inserted_rows": 3, "skipped_rows": 0}}
+$ docker compose -f compose.yaml -f deploy/compose.dev.yaml -p kiadasor-dev --env-file deploy/dev.env logs --tail=12 worker
+worker-1  | {"timestamp": "2026-12-13T18:32:07.836+00:00", "level": "INFO", "service": "worker", "event": "started", "version": "0.1.0", "database": "connected"}
+worker-1  | {"timestamp": "2026-12-13T18:32:27.841+00:00", "level": "INFO", "service": "worker", "event": "started", "version": "0.1.0", "database": "connected"}
+worker-1  | {"timestamp": "2026-12-13T18:32:27.842+00:00", "level": "INFO", "service": "worker", "event": "job_transition", "job_id": "75baaeb5-8dde-41cf-a15c-93f1c4fa9a65", "previous_status": "PROCESSING", "status": "PENDING", "reason": "recovered_after_restart"}
+worker-1  | {"timestamp": "2026-12-13T18:32:27.843+00:00", "level": "INFO", "service": "worker", "event": "job_transition", "job_id": "75baaeb5-8dde-41cf-a15c-93f1c4fa9a65", "previous_status": "PENDING", "status": "PROCESSING"}
+worker-1  | {"timestamp": "2026-12-13T18:32:27.845+00:00", "level": "INFO", "service": "worker", "event": "job_transition", "job_id": "75baaeb5-8dde-41cf-a15c-93f1c4fa9a65", "previous_status": "PROCESSING", "status": "COMPLETED", "duration_seconds": 0.001395, "inserted_rows": 3, "skipped_rows": 0}
+$ docker compose -f compose.yaml -f deploy/compose.dev.yaml -p kiadasor-dev --env-file deploy/dev.env up -d --wait --force-recreate
+ Container kiadasor-dev-db-1 Recreate
+ Container kiadasor-dev-db-1 Recreated
+ Container kiadasor-dev-worker-1 Recreate
+ Container kiadasor-dev-api-1 Recreate
+ Container kiadasor-dev-worker-1 Recreated
+ Container kiadasor-dev-api-1 Recreated
+ Container kiadasor-dev-db-1 Starting
+ Container kiadasor-dev-db-1 Started
+ Container kiadasor-dev-db-1 Waiting
+ Container kiadasor-dev-db-1 Healthy
+ Container kiadasor-dev-worker-1 Starting
+ Container kiadasor-dev-api-1 Starting
+ Container kiadasor-dev-worker-1 Started
+ Container kiadasor-dev-api-1 Started
+ Container kiadasor-dev-db-1 Waiting
+ Container kiadasor-dev-api-1 Waiting
+ Container kiadasor-dev-worker-1 Waiting
+ Container kiadasor-dev-db-1 Healthy
+ Container kiadasor-dev-worker-1 Healthy
+ Container kiadasor-dev-api-1 Healthy
+$ docker compose -f compose.yaml -f deploy/compose.dev.yaml -p kiadasor-dev --env-file deploy/dev.env ps
+NAME                    IMAGE                                                                                             COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+kiadasor-dev-api-1      kiadasor-dev-api                                                                                  "python -m uvicorn k…"   api       12 seconds ago   Up 6 seconds (healthy)    127.0.0.1:8001->8000/tcp
+kiadasor-dev-db-1       postgres:17.10-bookworm@sha256:9b18b78397054fce88a9552e9d5a3ad5bb7fd258c5b3cc1c5028e46373d6ea8f   "docker-entrypoint.s…"   db        13 seconds ago   Up 11 seconds (healthy)   5432/tcp
+kiadasor-dev-worker-1   kiadasor-dev-worker                                                                               "python -m kiadasor.…"   worker    12 seconds ago   Up 6 seconds
+$ docker compose -p kiadasor-prod --env-file deploy/prod.env ps
+NAME                     IMAGE                                                                                             COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+kiadasor-prod-api-1      kiadasor:0.1.0                                                                                    "python -m uvicorn k…"   api       28 seconds ago   Up 22 seconds (healthy)   127.0.0.1:8002->8000/tcp
+kiadasor-prod-db-1       postgres:17.10-bookworm@sha256:9b18b78397054fce88a9552e9d5a3ad5bb7fd258c5b3cc1c5028e46373d6ea8f   "docker-entrypoint.s…"   db        28 seconds ago   Up 28 seconds (healthy)   5432/tcp
+kiadasor-prod-worker-1   kiadasor:0.1.0                                                                                    "python -m kiadasor.…"   worker    28 seconds ago   Up 22 seconds
+GET http://127.0.0.1:8001/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+GET http://127.0.0.1:8002/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 0, "total_huf": 0, "categories": []}
+GET http://127.0.0.1:8001/imports/75baaeb5-8dde-41cf-a15c-93f1c4fa9a65 -> 200 {"job_id": "75baaeb5-8dde-41cf-a15c-93f1c4fa9a65", "status": "COMPLETED", "result": {"inserted_rows": 3, "skipped_rows": 0}}
+GET http://127.0.0.1:8002/imports/75baaeb5-8dde-41cf-a15c-93f1c4fa9a65 -> 404 {"detail": "A feladat nem található."}
+POST http://127.0.0.1:8001/imports [december.csv] -> 202 {"job_id": "53c55bba-5d13-4216-ac4b-237e88ce0731"}
+GET http://127.0.0.1:8001/imports/53c55bba-5d13-4216-ac4b-237e88ce0731 -> 200 {"job_id": "53c55bba-5d13-4216-ac4b-237e88ce0731", "status": "COMPLETED", "result": {"inserted_rows": 0, "skipped_rows": 3}}
+POST http://127.0.0.1:8001/imports [november.csv] -> 202 {"job_id": "6c1b9803-d8b7-4d98-9293-1718a2ce6b90"}
+GET http://127.0.0.1:8001/imports/6c1b9803-d8b7-4d98-9293-1718a2ce6b90 -> 200 {"job_id": "6c1b9803-d8b7-4d98-9293-1718a2ce6b90", "status": "COMPLETED", "result": {"inserted_rows": 1, "skipped_rows": 0}}
+GET http://127.0.0.1:8001/summary?month=2026-11 -> 200 {"month": "2026-11", "transaction_count": 1, "total_huf": 900, "categories": [{"category": "utazás", "total_huf": 900}]}
+GET http://127.0.0.1:8001/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+POST http://127.0.0.1:8001/imports [invalid.csv] -> 202 {"job_id": "91892949-92dd-414a-b47e-0370e6471dac"}
+GET http://127.0.0.1:8001/imports/91892949-92dd-414a-b47e-0370e6471dac -> 200 {"job_id": "91892949-92dd-414a-b47e-0370e6471dac", "status": "FAILED", "error": {"line": 3, "message": "Az összeg pozitív egész forint legyen a megengedett tartományban."}}
+GET http://127.0.0.1:8001/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+POST http://127.0.0.1:8001/imports [corrected.csv] -> 202 {"job_id": "62c7502b-5fd7-4958-80ac-2a1a3883c7db"}
+GET http://127.0.0.1:8001/imports/62c7502b-5fd7-4958-80ac-2a1a3883c7db -> 200 {"job_id": "62c7502b-5fd7-4958-80ac-2a1a3883c7db", "status": "COMPLETED", "result": {"inserted_rows": 2, "skipped_rows": 0}}
+GET http://127.0.0.1:8001/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 5, "total_huf": 3200, "categories": [{"category": "étkezés", "total_huf": 2300}, {"category": "utazás", "total_huf": 900}]}
+POST http://127.0.0.1:8001/imports [1048577 bytes] -> 413 {"detail": "A CSV mérete legfeljebb 1 MiB lehet."}
+POST http://127.0.0.1:8001/imports [2097152 bytes] -> 413 {"detail": "A CSV mérete legfeljebb 1 MiB lehet."}
+GET http://127.0.0.1:8001/summary?month=2026-13 -> 422 {"detail": [{"type": "string_pattern_mismatch", "loc": ["query", "month"], "msg": "String should match pattern '^[0-9]{4}-(0[1-9]|1[0-2])$'", "input": "2026-13", "ctx": {"pattern": "^[0-9]{4}-(0[1-9]|1[0-2])$"}}]}
+GET http://127.0.0.1:8002/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 0, "total_huf": 0, "categories": []}
+Az első fázis ellenőrzése sikeres.

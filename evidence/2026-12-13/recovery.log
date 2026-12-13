@@ -1,0 +1,130 @@
+Az eredeti mérés helyi klónútvonalait rövidítettük.
+Kiadásőr – 7. fázis, elkülönített helyi dev mérés
+NAME                               IMAGE                                                                                             COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+kiadasor-phase7-dev-api-1          kiadasor:phase7                                                                                   "python -m uvicorn k…"   api          33 seconds ago   Up 27 seconds (healthy)   127.0.0.1:18071->8000/tcp
+kiadasor-phase7-dev-db-1           postgres:17.10-bookworm@sha256:9b18b78397054fce88a9552e9d5a3ad5bb7fd258c5b3cc1c5028e46373d6ea8f   "docker-entrypoint.s…"   db           33 seconds ago   Up 33 seconds (healthy)   5432/tcp
+kiadasor-phase7-dev-grafana-1      grafana/grafana:13.4.0@sha256:0dcf4655bb133fe9f477dadc16c89b28d3da234b4598221ea693c391ac0d68b2    "/run.sh"                grafana      33 seconds ago   Up 33 seconds (healthy)   127.0.0.1:13007->3000/tcp
+kiadasor-phase7-dev-prometheus-1   prom/prometheus:v3.13.7@sha256:51c6c8c4b7866c76507995b1a16559e32ea8e96a75f77aba60d681ff40a973b9   "/bin/prometheus --c…"   prometheus   33 seconds ago   Up 32 seconds (healthy)   127.0.0.1:19097->9090/tcp
+kiadasor-phase7-dev-worker-1       kiadasor:phase7                                                                                   "python -m kiadasor.…"   worker       33 seconds ago   Up 27 seconds
+API és Worker közös image-e: sha256:c1fbbcec61c8c83511bb4deaad6138c65581cf89b02dee0b322c53d1da2312a9
+42713599247267ba4655d30a0e385e64e3c48927c93b5d4d278c973d0afc5fa8  tests/phase7_recovery.py
+2684bb001c7e9d699730371d8c9cda774ec24ecb37a5a120dc7fb49984d799cd  deploy/reconcile.py
+POST http://127.0.0.1:18071/imports [december.csv] -> 202 {"job_id": "8c21a3f9-963e-4944-a69a-9d9bcc14da74"}
+GET http://127.0.0.1:18071/imports/8c21a3f9-963e-4944-a69a-9d9bcc14da74 -> 200 {"job_id": "8c21a3f9-963e-4944-a69a-9d9bcc14da74", "status": "COMPLETED", "result": {"inserted_rows": 3, "skipped_rows": 0}}
+POST http://127.0.0.1:18071/imports [november.csv] -> 202 {"job_id": "3508097d-2ca0-424f-9ebd-2a2b8eb75d44"}
+GET http://127.0.0.1:18071/imports/3508097d-2ca0-424f-9ebd-2a2b8eb75d44 -> 200 {"job_id": "3508097d-2ca0-424f-9ebd-2a2b8eb75d44", "status": "COMPLETED", "result": {"inserted_rows": 1, "skipped_rows": 0}}
+$ git -C <telepitesi-klon> rev-parse --show-toplevel
+2026-12-13T18:36:29+01:00 7. fázis, elkülönített dev próba
+$ git -C <forrasklon> rev-parse HEAD
+Alapcommit: efd5394c7e24e9bea4b8f11013e63c1d41de9ae7
+$ git -C <telepitesi-klon> rev-parse --absolute-git-dir
+Dev GitOps szünetel: kiadasor-phase7-dev
+$ docker compose -p kiadasor-phase7-dev --env-file <telepitesi-klon>/deploy/dev.env -f <telepitesi-klon>/compose.yaml -f <telepitesi-klon>/deploy/compose.observability.yaml port api 8000
+$ docker compose -p kiadasor-phase7-dev --env-file <telepitesi-klon>/deploy/dev.env -f <telepitesi-klon>/compose.yaml -f <telepitesi-klon>/deploy/compose.observability.yaml port grafana 3000
+GET http://127.0.0.1:18071/health -> 200 {"status": "ok", "version": "efd5394"}
+GET http://127.0.0.1:18071/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+2026-12-13T18:36:29+01:00 Grafana: PENDING=0, PROCESSING=0
+$ docker compose -p kiadasor-phase7-dev --env-file <telepitesi-klon>/deploy/dev.env -f <telepitesi-klon>/compose.yaml -f <telepitesi-klon>/deploy/compose.observability.yaml ps -q --status running worker
+$ docker compose -p kiadasor-phase7-dev --env-file <telepitesi-klon>/deploy/dev.env -f <telepitesi-klon>/compose.yaml -f <telepitesi-klon>/deploy/compose.observability.yaml stop worker
+ Container kiadasor-phase7-dev-worker-1 Stopping
+ Container kiadasor-phase7-dev-worker-1 Stopped
+POST http://127.0.0.1:18071/imports [phase7-1.csv] -> 202 {"job_id": "6b597329-a02f-4b85-8952-5a316d6245dc"}
+POST http://127.0.0.1:18071/imports [phase7-2.csv] -> 202 {"job_id": "917f4c48-363d-4f90-a894-84a8f9588ca6"}
+POST http://127.0.0.1:18071/imports [phase7-3.csv] -> 202 {"job_id": "4d45c840-5d22-4c27-adcb-a0f91cbbbdde"}
+POST http://127.0.0.1:18071/imports [phase7-4.csv] -> 202 {"job_id": "d7e4c9b5-584f-4579-944c-abb528f3a566"}
+POST http://127.0.0.1:18071/imports [phase7-5.csv] -> 202 {"job_id": "d56a335f-9539-4aee-beae-0329b01562ba"}
+GET http://127.0.0.1:18071/health -> 200 {"status": "ok", "version": "efd5394"}
+GET http://127.0.0.1:18071/imports/6b597329-a02f-4b85-8952-5a316d6245dc -> 200 {"job_id": "6b597329-a02f-4b85-8952-5a316d6245dc", "status": "PENDING"}
+GET http://127.0.0.1:18071/imports/917f4c48-363d-4f90-a894-84a8f9588ca6 -> 200 {"job_id": "917f4c48-363d-4f90-a894-84a8f9588ca6", "status": "PENDING"}
+GET http://127.0.0.1:18071/imports/4d45c840-5d22-4c27-adcb-a0f91cbbbdde -> 200 {"job_id": "4d45c840-5d22-4c27-adcb-a0f91cbbbdde", "status": "PENDING"}
+GET http://127.0.0.1:18071/imports/d7e4c9b5-584f-4579-944c-abb528f3a566 -> 200 {"job_id": "d7e4c9b5-584f-4579-944c-abb528f3a566", "status": "PENDING"}
+GET http://127.0.0.1:18071/imports/d56a335f-9539-4aee-beae-0329b01562ba -> 200 {"job_id": "d56a335f-9539-4aee-beae-0329b01562ba", "status": "PENDING"}
+GET http://127.0.0.1:18071/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+2026-12-13T18:36:31+01:00 Grafana: PENDING=5, PROCESSING=0
+$ docker compose -p kiadasor-phase7-dev --env-file <telepitesi-klon>/deploy/dev.env -f <telepitesi-klon>/compose.yaml -f <telepitesi-klon>/deploy/compose.observability.yaml start worker
+ Container kiadasor-phase7-dev-db-1 Waiting
+ Container kiadasor-phase7-dev-db-1 Healthy
+ Container kiadasor-phase7-dev-worker-1 Starting
+ Container kiadasor-phase7-dev-worker-1 Started
+GET http://127.0.0.1:18071/imports/6b597329-a02f-4b85-8952-5a316d6245dc -> 200 {"job_id": "6b597329-a02f-4b85-8952-5a316d6245dc", "status": "COMPLETED", "result": {"inserted_rows": 1, "skipped_rows": 0}}
+GET http://127.0.0.1:18071/imports/917f4c48-363d-4f90-a894-84a8f9588ca6 -> 200 {"job_id": "917f4c48-363d-4f90-a894-84a8f9588ca6", "status": "COMPLETED", "result": {"inserted_rows": 1, "skipped_rows": 0}}
+GET http://127.0.0.1:18071/imports/4d45c840-5d22-4c27-adcb-a0f91cbbbdde -> 200 {"job_id": "4d45c840-5d22-4c27-adcb-a0f91cbbbdde", "status": "COMPLETED", "result": {"inserted_rows": 1, "skipped_rows": 0}}
+GET http://127.0.0.1:18071/imports/d7e4c9b5-584f-4579-944c-abb528f3a566 -> 200 {"job_id": "d7e4c9b5-584f-4579-944c-abb528f3a566", "status": "COMPLETED", "result": {"inserted_rows": 1, "skipped_rows": 0}}
+GET http://127.0.0.1:18071/imports/d56a335f-9539-4aee-beae-0329b01562ba -> 200 {"job_id": "d56a335f-9539-4aee-beae-0329b01562ba", "status": "COMPLETED", "result": {"inserted_rows": 1, "skipped_rows": 0}}
+Öt COMPLETED feladat a Worker indításától: 1.017 s
+2026-12-13T18:36:36+01:00 Grafana: PENDING=0, PROCESSING=0
+GET http://127.0.0.1:18071/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 8, "total_huf": 3000, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "Helyreallitas-proba", "total_huf": 500}, {"category": "utazás", "total_huf": 500}]}
+POST http://127.0.0.1:18071/imports [phase7-1.csv ismétlés] -> 202 {"job_id": "47b486c9-8677-4759-b807-e0dc1e28fba2"}
+GET http://127.0.0.1:18071/imports/47b486c9-8677-4759-b807-e0dc1e28fba2 -> 200 {"job_id": "47b486c9-8677-4759-b807-e0dc1e28fba2", "status": "COMPLETED", "result": {"inserted_rows": 0, "skipped_rows": 1}}
+GET http://127.0.0.1:18071/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 8, "total_huf": 3000, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "Helyreallitas-proba", "total_huf": 500}, {"category": "utazás", "total_huf": 500}]}
+Dev GitOps újra engedélyezve: kiadasor-phase7-dev
+$ docker compose -p kiadasor-phase7-dev --env-file <telepitesi-klon>/deploy/dev.env -f <telepitesi-klon>/compose.yaml -f <telepitesi-klon>/deploy/compose.observability.yaml exec -T db psql -U kiadasor -XAt -v ON_ERROR_STOP=1 -d kiadasor -c 'WITH december AS ( SELECT COUNT(*) AS count, COALESCE(SUM(amount_huf), 0) AS total FROM transactions WHERE occurred_on >= DATE '"'"'2026-12-01'"'"' AND occurred_on < DATE '"'"'2027-01-01'"'"' ) SELECT json_build_object( '"'"'transaction_count'"'"', (SELECT COUNT(*) FROM transactions), '"'"'december_count'"'"', december.count, '"'"'december_total_huf'"'"', december.total, '"'"'active_jobs'"'"', (SELECT COUNT(*) FROM jobs WHERE status IN ('"'"'PENDING'"'"', '"'"'PROCESSING'"'"')), '"'"'job_statuses'"'"', (SELECT json_object_agg(job_id, status) FROM jobs WHERE job_id IN ('"'"'6b597329-a02f-4b85-8952-5a316d6245dc'"'"', '"'"'917f4c48-363d-4f90-a894-84a8f9588ca6'"'"', '"'"'4d45c840-5d22-4c27-adcb-a0f91cbbbdde'"'"', '"'"'d7e4c9b5-584f-4579-944c-abb528f3a566'"'"', '"'"'d56a335f-9539-4aee-beae-0329b01562ba'"'"')) ) FROM december'
+Mentés előtti állapot: {"transaction_count": 9, "december_count": 8, "december_total_huf": 3000, "active_jobs": 0, "job_statuses": {"6b597329-a02f-4b85-8952-5a316d6245dc": "COMPLETED", "917f4c48-363d-4f90-a894-84a8f9588ca6": "COMPLETED", "4d45c840-5d22-4c27-adcb-a0f91cbbbdde": "COMPLETED", "d7e4c9b5-584f-4579-944c-abb528f3a566": "COMPLETED", "d56a335f-9539-4aee-beae-0329b01562ba": "COMPLETED"}}
+2026-12-13T18:36:37+01:00 PostgreSQL-mentés kezdete
+$ docker compose -p kiadasor-phase7-dev --env-file <telepitesi-klon>/deploy/dev.env -f <telepitesi-klon>/compose.yaml -f <telepitesi-klon>/deploy/compose.observability.yaml exec -T db pg_dump -U kiadasor --format=custom -d kiadasor
+Mentés a gazdagépen: phase7-bza_xgat.dump (5110 bájt)
+$ docker compose -p kiadasor-phase7-dev --env-file <telepitesi-klon>/deploy/dev.env -f <telepitesi-klon>/compose.yaml -f <telepitesi-klon>/deploy/compose.observability.yaml exec -T db createdb -U kiadasor --template=template0 phase7_restore_d97bcd0e075e43c6b4081bdba0448820
+$ docker compose -p kiadasor-phase7-dev --env-file <telepitesi-klon>/deploy/dev.env -f <telepitesi-klon>/compose.yaml -f <telepitesi-klon>/deploy/compose.observability.yaml exec -T db pg_restore -U kiadasor --single-transaction --exit-on-error --no-owner --no-privileges -d phase7_restore_d97bcd0e075e43c6b4081bdba0448820
+pg_restore futási ideje: 0.122 s
+$ docker compose -p kiadasor-phase7-dev --env-file <telepitesi-klon>/deploy/dev.env -f <telepitesi-klon>/compose.yaml -f <telepitesi-klon>/deploy/compose.observability.yaml exec -T db psql -U kiadasor -XAt -v ON_ERROR_STOP=1 -d phase7_restore_d97bcd0e075e43c6b4081bdba0448820 -c 'WITH december AS ( SELECT COUNT(*) AS count, COALESCE(SUM(amount_huf), 0) AS total FROM transactions WHERE occurred_on >= DATE '"'"'2026-12-01'"'"' AND occurred_on < DATE '"'"'2027-01-01'"'"' ) SELECT json_build_object( '"'"'transaction_count'"'"', (SELECT COUNT(*) FROM transactions), '"'"'december_count'"'"', december.count, '"'"'december_total_huf'"'"', december.total, '"'"'active_jobs'"'"', (SELECT COUNT(*) FROM jobs WHERE status IN ('"'"'PENDING'"'"', '"'"'PROCESSING'"'"')), '"'"'job_statuses'"'"', (SELECT json_object_agg(job_id, status) FROM jobs WHERE job_id IN ('"'"'6b597329-a02f-4b85-8952-5a316d6245dc'"'"', '"'"'917f4c48-363d-4f90-a894-84a8f9588ca6'"'"', '"'"'4d45c840-5d22-4c27-adcb-a0f91cbbbdde'"'"', '"'"'d7e4c9b5-584f-4579-944c-abb528f3a566'"'"', '"'"'d56a335f-9539-4aee-beae-0329b01562ba'"'"')) ) FROM december'
+Visszaállított állapot: {"transaction_count": 9, "december_count": 8, "december_total_huf": 3000, "active_jobs": 0, "job_statuses": {"6b597329-a02f-4b85-8952-5a316d6245dc": "COMPLETED", "917f4c48-363d-4f90-a894-84a8f9588ca6": "COMPLETED", "4d45c840-5d22-4c27-adcb-a0f91cbbbdde": "COMPLETED", "d7e4c9b5-584f-4579-944c-abb528f3a566": "COMPLETED", "d56a335f-9539-4aee-beae-0329b01562ba": "COMPLETED"}}
+$ docker compose -p kiadasor-phase7-dev --env-file <telepitesi-klon>/deploy/dev.env -f <telepitesi-klon>/compose.yaml -f <telepitesi-klon>/deploy/compose.observability.yaml exec -T db psql -U kiadasor -XAt -v ON_ERROR_STOP=1 -d kiadasor -c 'WITH december AS ( SELECT COUNT(*) AS count, COALESCE(SUM(amount_huf), 0) AS total FROM transactions WHERE occurred_on >= DATE '"'"'2026-12-01'"'"' AND occurred_on < DATE '"'"'2027-01-01'"'"' ) SELECT json_build_object( '"'"'transaction_count'"'"', (SELECT COUNT(*) FROM transactions), '"'"'december_count'"'"', december.count, '"'"'december_total_huf'"'"', december.total, '"'"'active_jobs'"'"', (SELECT COUNT(*) FROM jobs WHERE status IN ('"'"'PENDING'"'"', '"'"'PROCESSING'"'"')), '"'"'job_statuses'"'"', (SELECT json_object_agg(job_id, status) FROM jobs WHERE job_id IN ('"'"'6b597329-a02f-4b85-8952-5a316d6245dc'"'"', '"'"'917f4c48-363d-4f90-a894-84a8f9588ca6'"'"', '"'"'4d45c840-5d22-4c27-adcb-a0f91cbbbdde'"'"', '"'"'d7e4c9b5-584f-4579-944c-abb528f3a566'"'"', '"'"'d56a335f-9539-4aee-beae-0329b01562ba'"'"')) ) FROM december'
+$ docker compose -p kiadasor-phase7-dev --env-file <telepitesi-klon>/deploy/dev.env -f <telepitesi-klon>/compose.yaml -f <telepitesi-klon>/deploy/compose.observability.yaml exec -T db dropdb -U kiadasor phase7_restore_d97bcd0e075e43c6b4081bdba0448820
+A pg_dump pillanatképe után végzett módosítások ebből a mentésből nem állíthatók vissza.
+2026-12-13T18:36:37+01:00 A 7. fázis mindkét próbája sikeres.
+
+GitOps-ciklus a Worker leállítása közben:
+2026-12-13T18:36:29+01:00 commit=efd5394c7e24e9bea4b8f11013e63c1d41de9ae7 environment=dev project=kiadasor-phase7-dev status=paused
+A próba után a dev szüneteltetési zára felszabadult.
+
+Grafana-panel, sum by (status) (kiadasor_jobs), 5 másodperces lépésköz:
+COMPLETED: 18:36:20=0, 18:36:25=0, 18:36:30=0, 18:36:35=2, 18:36:40=7, 18:36:45=8, 18:36:50=8
+FAILED: 18:36:20=0, 18:36:25=0, 18:36:30=0, 18:36:35=0, 18:36:40=0, 18:36:45=0, 18:36:50=0
+PENDING: 18:36:20=0, 18:36:25=0, 18:36:30=0, 18:36:35=5, 18:36:40=0, 18:36:45=0, 18:36:50=0
+PROCESSING: 18:36:20=0, 18:36:25=0, 18:36:30=0, 18:36:35=0, 18:36:40=0, 18:36:45=0, 18:36:50=0
+
+Ismétlés a README alapján, üres dev adatbázissal – naplórészlet
+2026-12-13T19:38:02+01:00 7. fázis, elkülönített dev próba
+Alapcommit: b9e4bc12ff61fff6a62bd62eb075f2a0c2246d8f
+Dev GitOps szünetel: kiadasor-recovery-dev
+GET http://127.0.0.1:18071/health -> 200 {"status": "ok", "version": "0.1.0"}
+GET http://127.0.0.1:18071/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 0, "total_huf": 0, "categories": []}
+2026-12-13T19:38:02+01:00 Grafana: PENDING=0, PROCESSING=0
+ Container kiadasor-recovery-dev-worker-1 Stopping
+ Container kiadasor-recovery-dev-worker-1 Stopped
+POST http://127.0.0.1:18071/imports [phase7-1.csv] -> 202 {"job_id": "fe52efb2-b80a-4938-941f-76be760c3fe0"}
+POST http://127.0.0.1:18071/imports [phase7-2.csv] -> 202 {"job_id": "b04de460-1162-4aa5-9fb1-601b59e67f8e"}
+POST http://127.0.0.1:18071/imports [phase7-3.csv] -> 202 {"job_id": "8b66314f-7a8b-4648-8c8f-5361b532865a"}
+POST http://127.0.0.1:18071/imports [phase7-4.csv] -> 202 {"job_id": "33589643-a4eb-41d0-a145-6948ec0ee39d"}
+POST http://127.0.0.1:18071/imports [phase7-5.csv] -> 202 {"job_id": "ec80ae1a-7134-4067-b3fe-b48a5d370ca0"}
+GET http://127.0.0.1:18071/health -> 200 {"status": "ok", "version": "0.1.0"}
+GET http://127.0.0.1:18071/imports/fe52efb2-b80a-4938-941f-76be760c3fe0 -> 200 {"job_id": "fe52efb2-b80a-4938-941f-76be760c3fe0", "status": "PENDING"}
+GET http://127.0.0.1:18071/imports/b04de460-1162-4aa5-9fb1-601b59e67f8e -> 200 {"job_id": "b04de460-1162-4aa5-9fb1-601b59e67f8e", "status": "PENDING"}
+GET http://127.0.0.1:18071/imports/8b66314f-7a8b-4648-8c8f-5361b532865a -> 200 {"job_id": "8b66314f-7a8b-4648-8c8f-5361b532865a", "status": "PENDING"}
+GET http://127.0.0.1:18071/imports/33589643-a4eb-41d0-a145-6948ec0ee39d -> 200 {"job_id": "33589643-a4eb-41d0-a145-6948ec0ee39d", "status": "PENDING"}
+GET http://127.0.0.1:18071/imports/ec80ae1a-7134-4067-b3fe-b48a5d370ca0 -> 200 {"job_id": "ec80ae1a-7134-4067-b3fe-b48a5d370ca0", "status": "PENDING"}
+GET http://127.0.0.1:18071/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 0, "total_huf": 0, "categories": []}
+2026-12-13T19:38:05+01:00 Grafana: PENDING=5, PROCESSING=0
+ Container kiadasor-recovery-dev-db-1 Waiting
+ Container kiadasor-recovery-dev-db-1 Healthy
+ Container kiadasor-recovery-dev-worker-1 Starting
+ Container kiadasor-recovery-dev-worker-1 Started
+GET http://127.0.0.1:18071/imports/fe52efb2-b80a-4938-941f-76be760c3fe0 -> 200 {"job_id": "fe52efb2-b80a-4938-941f-76be760c3fe0", "status": "COMPLETED", "result": {"inserted_rows": 1, "skipped_rows": 0}}
+GET http://127.0.0.1:18071/imports/b04de460-1162-4aa5-9fb1-601b59e67f8e -> 200 {"job_id": "b04de460-1162-4aa5-9fb1-601b59e67f8e", "status": "COMPLETED", "result": {"inserted_rows": 1, "skipped_rows": 0}}
+GET http://127.0.0.1:18071/imports/8b66314f-7a8b-4648-8c8f-5361b532865a -> 200 {"job_id": "8b66314f-7a8b-4648-8c8f-5361b532865a", "status": "COMPLETED", "result": {"inserted_rows": 1, "skipped_rows": 0}}
+GET http://127.0.0.1:18071/imports/33589643-a4eb-41d0-a145-6948ec0ee39d -> 200 {"job_id": "33589643-a4eb-41d0-a145-6948ec0ee39d", "status": "COMPLETED", "result": {"inserted_rows": 1, "skipped_rows": 0}}
+GET http://127.0.0.1:18071/imports/ec80ae1a-7134-4067-b3fe-b48a5d370ca0 -> 200 {"job_id": "ec80ae1a-7134-4067-b3fe-b48a5d370ca0", "status": "COMPLETED", "result": {"inserted_rows": 1, "skipped_rows": 0}}
+Öt COMPLETED feladat a Worker indításától: 1.271 s
+2026-12-13T19:38:09+01:00 Grafana: PENDING=0, PROCESSING=0
+GET http://127.0.0.1:18071/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 5, "total_huf": 500, "categories": [{"category": "Helyreallitas-proba", "total_huf": 500}]}
+POST http://127.0.0.1:18071/imports [phase7-1.csv ismétlés] -> 202 {"job_id": "ad68f832-8983-4a77-99be-bf814b90ed8a"}
+GET http://127.0.0.1:18071/imports/ad68f832-8983-4a77-99be-bf814b90ed8a -> 200 {"job_id": "ad68f832-8983-4a77-99be-bf814b90ed8a", "status": "COMPLETED", "result": {"inserted_rows": 0, "skipped_rows": 1}}
+GET http://127.0.0.1:18071/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 5, "total_huf": 500, "categories": [{"category": "Helyreallitas-proba", "total_huf": 500}]}
+Dev GitOps újra engedélyezve: kiadasor-recovery-dev
+Mentés előtti állapot: {"transaction_count": 5, "december_count": 5, "december_total_huf": 500, "active_jobs": 0, "job_statuses": {"fe52efb2-b80a-4938-941f-76be760c3fe0": "COMPLETED", "b04de460-1162-4aa5-9fb1-601b59e67f8e": "COMPLETED", "8b66314f-7a8b-4648-8c8f-5361b532865a": "COMPLETED", "33589643-a4eb-41d0-a145-6948ec0ee39d": "COMPLETED", "ec80ae1a-7134-4067-b3fe-b48a5d370ca0": "COMPLETED"}}
+2026-12-13T19:38:10+01:00 PostgreSQL-mentés kezdete
+Mentés a gazdagépen: phase7-9mfun7x2.dump (4915 bájt)
+pg_restore futási ideje: 0.373 s
+Visszaállított állapot: {"transaction_count": 5, "december_count": 5, "december_total_huf": 500, "active_jobs": 0, "job_statuses": {"fe52efb2-b80a-4938-941f-76be760c3fe0": "COMPLETED", "b04de460-1162-4aa5-9fb1-601b59e67f8e": "COMPLETED", "8b66314f-7a8b-4648-8c8f-5361b532865a": "COMPLETED", "33589643-a4eb-41d0-a145-6948ec0ee39d": "COMPLETED", "ec80ae1a-7134-4067-b3fe-b48a5d370ca0": "COMPLETED"}}
+A pg_dump pillanatképe után végzett módosítások ebből a mentésből nem állíthatók vissza.
+2026-12-13T19:38:12+01:00 A 7. fázis mindkét próbája sikeres.

@@ -1,0 +1,35 @@
+Kiadásőr – 6. fázis, elkülönített helyi mérés
+Alapcommit és helyi 6. fázis módosításai: 27826a6441bf569e049d2d2e296cd3e689d79e88
+API és Worker közös helyi image-e: sha256:b823cf18b10b7da3e236a9f754d293a55e9f21c12c0ee3ec83ddb38d1d21416c
+Környezeti idő: 2026-12-13T13:09:07+01:00
+up{job="kiadasor-api"} = 1
+kiadasor_jobs_collection_success = 1
+ Container kiadasor-phase6-worker-1 Stopping
+ Container kiadasor-phase6-worker-1 Stopped
+Feltöltés HTTP 202
+{"job_id":"abe18e30-11c8-43e3-aabf-3a860855fe47","status":"PENDING"}
+kiadasor_jobs{status="PENDING"} = 1
+ Container kiadasor-phase6-db-1 Waiting
+ Container kiadasor-phase6-db-1 Healthy
+ Container kiadasor-phase6-worker-1 Starting
+ Container kiadasor-phase6-worker-1 Started
+kiadasor_jobs{status="PENDING"} = 0
+kiadasor_jobs{status="FAILED"} = 1
+{"job_id":"abe18e30-11c8-43e3-aabf-3a860855fe47","status":"FAILED","error":{"line":3,"message":"Az összeg pozitív egész forint legyen a megengedett tartományban."}}
+{"timestamp": "2026-12-13T12:09:17.096+00:00", "level": "INFO", "service": "worker", "event": "job_transition", "job_id": "abe18e30-11c8-43e3-aabf-3a860855fe47", "previous_status": "PENDING", "status": "PROCESSING"}
+{"timestamp": "2026-12-13T12:09:17.297+00:00", "level": "INFO", "service": "worker", "event": "job_transition", "job_id": "abe18e30-11c8-43e3-aabf-3a860855fe47", "previous_status": "PROCESSING", "status": "FAILED", "duration_seconds": 0.201042, "error_code": "invalid_csv", "error_line": 3}
+{"timestamp": "2026-12-13T12:09:10.468+00:00", "level": "INFO", "service": "api", "event": "job_transition", "job_id": "abe18e30-11c8-43e3-aabf-3a860855fe47", "status": "PENDING"}
+Kezdet 2026-12-13T13:09:25+01:00
+30 kérés, ebből 30 5xx nélküli
+60 kérés, ebből 60 5xx nélküli
+90 kérés, ebből 90 5xx nélküli
+120 kérés, ebből 120 5xx nélküli
+Vége 2026-12-13T13:19:25+01:00
+sum(increase(kiadasor_business_requests_total{outcome="non_5xx"}[10m])) = 121.008403
+sum(increase(kiadasor_business_requests_total[10m])) = 121.008403
+sum(resets(kiadasor_business_requests_total[10m])) = 0.000000
+Pontos számlálókülönbség  120 / 120
+SLI 100.00%, PromQL 100.00%, cél 99%
+SLO teljesült.
+Grafana: kiadasor-api | Üzleti API-kérések, 5xx hibaarány, p95 válaszidő, Importfeladatok állapota
+Képernyőkép: phase6-2026-12-13-grafana.png, 13:08:25–13:19:25 CET. A grafikon a mérés előtti importot is mutatja.

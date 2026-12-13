@@ -1,0 +1,25 @@
+https://github.com/squasheland/devops_msc_2026/actions/runs/49147076082
+commit=b9e4bc12ff61fff6a62bd62eb075f2a0c2246d8f
+GitHub Actions – naplórészlet
+
+2026-12-13T18:29:26.2689164Z ======================== 34 passed, 1 warning in 0.62s =========================
+2026-12-13T18:30:00.4832482Z tests/e2e/test_import_workflow.py::test_import_repeat_summary_and_correction GET /summary?month=2026-12 -> 200 {"month":"2026-12","transaction_count":0,"total_huf":0,"categories":[]}
+2026-12-13T18:30:00.4833856Z POST /imports (december.csv) -> 202 {"job_id":"90b9e2a3-e6ac-4889-9e49-608ac73e9d44"}
+2026-12-13T18:30:00.4834713Z GET /imports/90b9e2a3-e6ac-4889-9e49-608ac73e9d44 -> 200 {"job_id":"90b9e2a3-e6ac-4889-9e49-608ac73e9d44","status":"COMPLETED","result":{"inserted_rows":3,"skipped_rows":0}}
+2026-12-13T18:30:00.4835649Z POST /imports (december.csv) -> 202 {"job_id":"8b07a106-ee8a-4585-b6d4-8f82716b2247"}
+2026-12-13T18:30:00.4836358Z GET /imports/8b07a106-ee8a-4585-b6d4-8f82716b2247 -> 200 {"job_id":"8b07a106-ee8a-4585-b6d4-8f82716b2247","status":"COMPLETED","result":{"inserted_rows":0,"skipped_rows":3}}
+2026-12-13T18:30:00.4836969Z POST /imports (november.csv) -> 202 {"job_id":"595d596a-cf99-4e4f-93c4-4cfdc42c6303"}
+2026-12-13T18:30:00.4837583Z GET /imports/595d596a-cf99-4e4f-93c4-4cfdc42c6303 -> 200 {"job_id":"595d596a-cf99-4e4f-93c4-4cfdc42c6303","status":"COMPLETED","result":{"inserted_rows":1,"skipped_rows":0}}
+2026-12-13T18:30:00.4838210Z POST /imports (january.csv) -> 202 {"job_id":"b680e386-fc9e-416c-9698-8efc2d8bf7b0"}
+2026-12-13T18:30:00.4838823Z GET /imports/b680e386-fc9e-416c-9698-8efc2d8bf7b0 -> 200 {"job_id":"b680e386-fc9e-416c-9698-8efc2d8bf7b0","status":"COMPLETED","result":{"inserted_rows":1,"skipped_rows":0}}
+2026-12-13T18:30:00.4839846Z GET /summary?month=2026-11 -> 200 {"month":"2026-11","transaction_count":1,"total_huf":900,"categories":[{"category":"utazás","total_huf":900}]}
+2026-12-13T18:30:00.4840502Z GET /summary?month=2027-01 -> 200 {"month":"2027-01","transaction_count":1,"total_huf":600,"categories":[{"category":"egyeb","total_huf":600}]}
+2026-12-13T18:30:00.4841764Z GET /summary?month=2026-12 -> 200 {"month":"2026-12","transaction_count":3,"total_huf":2500,"categories":[{"category":"étkezés","total_huf":2000},{"category":"utazás","total_huf":500}]}
+2026-12-13T18:30:00.4842484Z POST /imports (invalid.csv) -> 202 {"job_id":"d0c2a660-f3f6-487e-b3bd-32683217bd0a"}
+2026-12-13T18:30:00.4843862Z GET /imports/d0c2a660-f3f6-487e-b3bd-32683217bd0a -> 200 {"job_id":"d0c2a660-f3f6-487e-b3bd-32683217bd0a","status":"FAILED","error":{"line":3,"message":"Az összeg pozitív egész forint legyen a megengedett tartományban."}}
+2026-12-13T18:30:00.4845428Z GET /summary?month=2026-12 -> 200 {"month":"2026-12","transaction_count":3,"total_huf":2500,"categories":[{"category":"étkezés","total_huf":2000},{"category":"utazás","total_huf":500}]}
+2026-12-13T18:30:00.4846248Z POST /imports (corrected.csv) -> 202 {"job_id":"604cb58b-a548-4757-b917-b5d221cf23a3"}
+2026-12-13T18:30:00.4847112Z GET /imports/604cb58b-a548-4757-b917-b5d221cf23a3 -> 200 {"job_id":"604cb58b-a548-4757-b917-b5d221cf23a3","status":"COMPLETED","result":{"inserted_rows":2,"skipped_rows":0}}
+2026-12-13T18:30:00.4848347Z GET /summary?month=2026-12 -> 200 {"month":"2026-12","transaction_count":5,"total_huf":3200,"categories":[{"category":"étkezés","total_huf":2300},{"category":"utazás","total_huf":900}]}
+2026-12-13T18:30:00.5199226Z ============================== 1 passed in 2.75s ===============================
+2026-12-13T18:30:43.7602090Z Status: Downloaded newer image for ghcr.io/squasheland/devops_msc_2026@sha256:ddd020f981cee62a871bf0967cc1ca5d9ced77066f5d123a15e00aee295a3eb2

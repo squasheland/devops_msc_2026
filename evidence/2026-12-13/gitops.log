@@ -1,0 +1,98 @@
+GitHub main – automatikus telepítések
+GitHub origin/main rehearsal: /home/user/kiadasor-github42
+Local REST endpoints: dev=127.0.0.1:18041 prod=127.0.0.1:18042
+2026-12-13T11:26:43+01:00 commit=63a03d15b47027b5c26cff0da448d86c6572c3be environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 status=deploying
+2026-12-13T11:26:53+01:00 commit=63a03d15b47027b5c26cff0da448d86c6572c3be environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 api_version=0d92f4463dec25481449133006f545e18c9fe711 worker_version=0d92f4463dec25481449133006f545e18c9fe711 health=ok
+2026-12-13T11:26:53+01:00 commit=63a03d15b47027b5c26cff0da448d86c6572c3be environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 status=deploying
+2026-12-13T11:27:04+01:00 commit=63a03d15b47027b5c26cff0da448d86c6572c3be environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 api_version=0d92f4463dec25481449133006f545e18c9fe711 worker_version=0d92f4463dec25481449133006f545e18c9fe711 health=ok
+2026-12-13T11:27:42+01:00 commit=63a03d15b47027b5c26cff0da448d86c6572c3be environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 status=deploying
+2026-12-13T11:27:44+01:00 commit=63a03d15b47027b5c26cff0da448d86c6572c3be environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 api_version=0d92f4463dec25481449133006f545e18c9fe711 worker_version=0d92f4463dec25481449133006f545e18c9fe711 health=ok
+2026-12-13T11:27:44+01:00 commit=63a03d15b47027b5c26cff0da448d86c6572c3be environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 status=deploying
+2026-12-13T11:27:46+01:00 commit=63a03d15b47027b5c26cff0da448d86c6572c3be environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 api_version=0d92f4463dec25481449133006f545e18c9fe711 worker_version=0d92f4463dec25481449133006f545e18c9fe711 health=ok
+2026-12-13T11:28:43+01:00 commit=63a03d15b47027b5c26cff0da448d86c6572c3be environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 status=deploying
+2026-12-13T11:28:45+01:00 commit=63a03d15b47027b5c26cff0da448d86c6572c3be environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 api_version=0d92f4463dec25481449133006f545e18c9fe711 worker_version=0d92f4463dec25481449133006f545e18c9fe711 health=ok
+2026-12-13T11:28:46+01:00 commit=63a03d15b47027b5c26cff0da448d86c6572c3be environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 status=deploying
+2026-12-13T11:28:48+01:00 commit=63a03d15b47027b5c26cff0da448d86c6572c3be environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 api_version=0d92f4463dec25481449133006f545e18c9fe711 worker_version=0d92f4463dec25481449133006f545e18c9fe711 health=ok
+2026-12-13T11:29:43+01:00 commit=00d29fff44c0d8f646bbbe8f44b94fd902c7499b environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf status=deploying
+2026-12-13T11:30:00+01:00 commit=00d29fff44c0d8f646bbbe8f44b94fd902c7499b environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf api_version=860ae6b59195e60bf5c5405926d002175d8943c4 worker_version=860ae6b59195e60bf5c5405926d002175d8943c4 health=ok
+2026-12-13T11:30:00+01:00 commit=00d29fff44c0d8f646bbbe8f44b94fd902c7499b environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 status=deploying
+2026-12-13T11:30:02+01:00 commit=00d29fff44c0d8f646bbbe8f44b94fd902c7499b environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 api_version=0d92f4463dec25481449133006f545e18c9fe711 worker_version=0d92f4463dec25481449133006f545e18c9fe711 health=ok
+2026-12-13T11:30:43+01:00 commit=00d29fff44c0d8f646bbbe8f44b94fd902c7499b environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf status=deploying
+2026-12-13T11:30:46+01:00 commit=00d29fff44c0d8f646bbbe8f44b94fd902c7499b environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf api_version=860ae6b59195e60bf5c5405926d002175d8943c4 worker_version=860ae6b59195e60bf5c5405926d002175d8943c4 health=ok
+2026-12-13T11:30:46+01:00 commit=00d29fff44c0d8f646bbbe8f44b94fd902c7499b environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 status=deploying
+2026-12-13T11:30:48+01:00 commit=00d29fff44c0d8f646bbbe8f44b94fd902c7499b environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 api_version=0d92f4463dec25481449133006f545e18c9fe711 worker_version=0d92f4463dec25481449133006f545e18c9fe711 health=ok
+2026-12-13T11:31:43+01:00 commit=1fcab21d43ecb549b37021a265bca636a98c2c43 environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf status=deploying
+2026-12-13T11:31:45+01:00 commit=1fcab21d43ecb549b37021a265bca636a98c2c43 environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf api_version=860ae6b59195e60bf5c5405926d002175d8943c4 worker_version=860ae6b59195e60bf5c5405926d002175d8943c4 health=ok
+2026-12-13T11:31:45+01:00 commit=1fcab21d43ecb549b37021a265bca636a98c2c43 environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf status=deploying
+2026-12-13T11:32:03+01:00 commit=1fcab21d43ecb549b37021a265bca636a98c2c43 environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf api_version=860ae6b59195e60bf5c5405926d002175d8943c4 worker_version=860ae6b59195e60bf5c5405926d002175d8943c4 health=ok
+2026-12-13T11:32:43+01:00 commit=8bf6662ba23476302f29d49350c681f71e13abb3 environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf status=deploying
+2026-12-13T11:32:45+01:00 commit=8bf6662ba23476302f29d49350c681f71e13abb3 environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf api_version=860ae6b59195e60bf5c5405926d002175d8943c4 worker_version=860ae6b59195e60bf5c5405926d002175d8943c4 health=ok
+2026-12-13T11:32:46+01:00 commit=8bf6662ba23476302f29d49350c681f71e13abb3 environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 status=deploying
+2026-12-13T11:33:02+01:00 commit=8bf6662ba23476302f29d49350c681f71e13abb3 environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 api_version=0d92f4463dec25481449133006f545e18c9fe711 worker_version=0d92f4463dec25481449133006f545e18c9fe711 health=ok
+2026-12-13T11:33:43+01:00 commit=8bf6662ba23476302f29d49350c681f71e13abb3 environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf status=deploying
+2026-12-13T11:33:45+01:00 commit=8bf6662ba23476302f29d49350c681f71e13abb3 environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf api_version=860ae6b59195e60bf5c5405926d002175d8943c4 worker_version=860ae6b59195e60bf5c5405926d002175d8943c4 health=ok
+2026-12-13T11:33:45+01:00 commit=8bf6662ba23476302f29d49350c681f71e13abb3 environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 status=deploying
+2026-12-13T11:33:48+01:00 commit=8bf6662ba23476302f29d49350c681f71e13abb3 environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 api_version=0d92f4463dec25481449133006f545e18c9fe711 worker_version=0d92f4463dec25481449133006f545e18c9fe711 health=ok
+
+HTTP-ellenőrzések
+stage=baseline github_main=63a03d15b47027b5c26cff0da448d86c6572c3be
+2026-12-13T11:26:53+01:00 commit=63a03d15b47027b5c26cff0da448d86c6572c3be environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 api_version=0d92f4463dec25481449133006f545e18c9fe711 worker_version=0d92f4463dec25481449133006f545e18c9fe711 health=ok
+dev HTTP health={"status": "ok", "version": "0d92f4463dec25481449133006f545e18c9fe711"}
+2026-12-13T11:27:04+01:00 commit=63a03d15b47027b5c26cff0da448d86c6572c3be environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 api_version=0d92f4463dec25481449133006f545e18c9fe711 worker_version=0d92f4463dec25481449133006f545e18c9fe711 health=ok
+prod HTTP health={"status": "ok", "version": "0d92f4463dec25481449133006f545e18c9fe711"}
+2026-12-13T11:27:42+01:00
+GET http://127.0.0.1:18042/health -> 200 {"status": "ok", "version": "0d92f4463dec25481449133006f545e18c9fe711"}
+GET http://127.0.0.1:18042/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 0, "total_huf": 0, "categories": []}
+POST http://127.0.0.1:18042/imports [december.csv] -> 202 {"job_id": "ddc6fa5f-b540-4dc7-96c9-9458d97667ee"}
+GET http://127.0.0.1:18042/imports/ddc6fa5f-b540-4dc7-96c9-9458d97667ee -> 200 {"job_id": "ddc6fa5f-b540-4dc7-96c9-9458d97667ee", "status": "COMPLETED", "result": {"inserted_rows": 3, "skipped_rows": 0}}
+GET http://127.0.0.1:18042/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+POST http://127.0.0.1:18042/imports [december.csv] -> 202 {"job_id": "95faa38f-100c-45df-bb6c-e83f9c0a6bc6"}
+GET http://127.0.0.1:18042/imports/95faa38f-100c-45df-bb6c-e83f9c0a6bc6 -> 200 {"job_id": "95faa38f-100c-45df-bb6c-e83f9c0a6bc6", "status": "COMPLETED", "result": {"inserted_rows": 0, "skipped_rows": 3}}
+GET http://127.0.0.1:18042/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+prod database={"container": "140aa4bda29a1957630106ea1480fbb3a0fbc55d94adc3150200da75ee14e0a6", "volume": "kiadasor-github42-prod_database", "created_at": "2026-12-13T11:24:07+01:00"}
+stage=baseline result=passed
+stage=dev-b github_main=00d29fff44c0d8f646bbbe8f44b94fd902c7499b
+2026-12-13T11:30:00+01:00 commit=00d29fff44c0d8f646bbbe8f44b94fd902c7499b environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf api_version=860ae6b59195e60bf5c5405926d002175d8943c4 worker_version=860ae6b59195e60bf5c5405926d002175d8943c4 health=ok
+dev HTTP health={"status": "ok", "version": "860ae6b59195e60bf5c5405926d002175d8943c4"}
+2026-12-13T11:30:02+01:00 commit=00d29fff44c0d8f646bbbe8f44b94fd902c7499b environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 api_version=0d92f4463dec25481449133006f545e18c9fe711 worker_version=0d92f4463dec25481449133006f545e18c9fe711 health=ok
+prod HTTP health={"status": "ok", "version": "0d92f4463dec25481449133006f545e18c9fe711"}
+2026-12-13T11:30:05+01:00
+GET http://127.0.0.1:18041/health -> 200 {"status": "ok", "version": "860ae6b59195e60bf5c5405926d002175d8943c4"}
+GET http://127.0.0.1:18041/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 0, "total_huf": 0, "categories": []}
+POST http://127.0.0.1:18041/imports [december.csv] -> 202 {"job_id": "824c61fe-6ac6-4fd0-a349-6f0b7aee8d7b"}
+GET http://127.0.0.1:18041/imports/824c61fe-6ac6-4fd0-a349-6f0b7aee8d7b -> 200 {"job_id": "824c61fe-6ac6-4fd0-a349-6f0b7aee8d7b", "status": "COMPLETED", "result": {"inserted_rows": 3, "skipped_rows": 0}}
+GET http://127.0.0.1:18041/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+POST http://127.0.0.1:18041/imports [december.csv] -> 202 {"job_id": "57902cb0-eff0-41ae-80f1-193104e5cc28"}
+GET http://127.0.0.1:18041/imports/57902cb0-eff0-41ae-80f1-193104e5cc28 -> 200 {"job_id": "57902cb0-eff0-41ae-80f1-193104e5cc28", "status": "COMPLETED", "result": {"inserted_rows": 0, "skipped_rows": 3}}
+GET http://127.0.0.1:18041/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+prod database={"container": "140aa4bda29a1957630106ea1480fbb3a0fbc55d94adc3150200da75ee14e0a6", "volume": "kiadasor-github42-prod_database", "created_at": "2026-12-13T11:24:07+01:00"}
+stage=dev-b result=passed
+stage=prod-b github_main=1fcab21d43ecb549b37021a265bca636a98c2c43
+2026-12-13T11:31:45+01:00 commit=1fcab21d43ecb549b37021a265bca636a98c2c43 environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf api_version=860ae6b59195e60bf5c5405926d002175d8943c4 worker_version=860ae6b59195e60bf5c5405926d002175d8943c4 health=ok
+dev HTTP health={"status": "ok", "version": "860ae6b59195e60bf5c5405926d002175d8943c4"}
+2026-12-13T11:32:03+01:00 commit=1fcab21d43ecb549b37021a265bca636a98c2c43 environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf api_version=860ae6b59195e60bf5c5405926d002175d8943c4 worker_version=860ae6b59195e60bf5c5405926d002175d8943c4 health=ok
+prod HTTP health={"status": "ok", "version": "860ae6b59195e60bf5c5405926d002175d8943c4"}
+2026-12-13T11:32:06+01:00
+GET http://127.0.0.1:18042/health -> 200 {"status": "ok", "version": "860ae6b59195e60bf5c5405926d002175d8943c4"}
+GET http://127.0.0.1:18042/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+POST http://127.0.0.1:18042/imports [december.csv] -> 202 {"job_id": "f819210f-2903-4dbe-91d3-800ac01fc406"}
+GET http://127.0.0.1:18042/imports/f819210f-2903-4dbe-91d3-800ac01fc406 -> 200 {"job_id": "f819210f-2903-4dbe-91d3-800ac01fc406", "status": "COMPLETED", "result": {"inserted_rows": 0, "skipped_rows": 3}}
+GET http://127.0.0.1:18042/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+prod database={"container": "140aa4bda29a1957630106ea1480fbb3a0fbc55d94adc3150200da75ee14e0a6", "volume": "kiadasor-github42-prod_database", "created_at": "2026-12-13T11:24:07+01:00"}
+stage=prod-b result=passed
+stage=rollback github_main=8bf6662ba23476302f29d49350c681f71e13abb3
+2026-12-13T11:32:45+01:00 commit=8bf6662ba23476302f29d49350c681f71e13abb3 environment=dev project=kiadasor-github42-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf api_version=860ae6b59195e60bf5c5405926d002175d8943c4 worker_version=860ae6b59195e60bf5c5405926d002175d8943c4 health=ok
+dev HTTP health={"status": "ok", "version": "860ae6b59195e60bf5c5405926d002175d8943c4"}
+2026-12-13T11:33:02+01:00 commit=8bf6662ba23476302f29d49350c681f71e13abb3 environment=prod project=kiadasor-github42-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 api_version=0d92f4463dec25481449133006f545e18c9fe711 worker_version=0d92f4463dec25481449133006f545e18c9fe711 health=ok
+prod HTTP health={"status": "ok", "version": "0d92f4463dec25481449133006f545e18c9fe711"}
+2026-12-13T11:33:05+01:00
+GET http://127.0.0.1:18042/health -> 200 {"status": "ok", "version": "0d92f4463dec25481449133006f545e18c9fe711"}
+GET http://127.0.0.1:18042/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+POST http://127.0.0.1:18042/imports [december.csv] -> 202 {"job_id": "896d6c98-0b5e-4a1a-9ecd-d1ffbd391169"}
+GET http://127.0.0.1:18042/imports/896d6c98-0b5e-4a1a-9ecd-d1ffbd391169 -> 200 {"job_id": "896d6c98-0b5e-4a1a-9ecd-d1ffbd391169", "status": "COMPLETED", "result": {"inserted_rows": 0, "skipped_rows": 3}}
+GET http://127.0.0.1:18042/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+prod database={"container": "140aa4bda29a1957630106ea1480fbb3a0fbc55d94adc3150200da75ee14e0a6", "volume": "kiadasor-github42-prod_database", "created_at": "2026-12-13T11:24:07+01:00"}
+stage=rollback result=passed
+github main verified at 8bf6662ba23476302f29d49350c681f71e13abb3
+Production storage stable across all four stages, 3 transactions and 2500 HUF.
+Rehearsal scheduler and containers stopped. Rehearsal volumes retained. Existing dev and prod API health returned ok.
