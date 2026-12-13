@@ -1,0 +1,108 @@
+2026-12-12T22:16:07+01:00
+Docker Compose version v5.8.1
+8932a6f80a9685d196bad4dc0945f46143a9faad Phase 4 rehearsal A
+
+A in dev and prod
+GET http://127.0.0.1:18041/health -> {"status":"ok","version":"0d92f4463dec25481449133006f545e18c9fe711"}
+2026-12-12T22:16:52+01:00
+GET http://127.0.0.1:18042/health -> 200 {"status": "ok", "version": "0d92f4463dec25481449133006f545e18c9fe711"}
+GET http://127.0.0.1:18042/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 0, "total_huf": 0, "categories": []}
+POST http://127.0.0.1:18042/imports [december.csv] -> 202 {"job_id": "32e2e94f-c276-4ce9-81d8-9baaecc4ee76"}
+GET http://127.0.0.1:18042/imports/32e2e94f-c276-4ce9-81d8-9baaecc4ee76 -> 200 {"job_id": "32e2e94f-c276-4ce9-81d8-9baaecc4ee76", "status": "COMPLETED", "result": {"inserted_rows": 3, "skipped_rows": 0}}
+GET http://127.0.0.1:18042/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+POST http://127.0.0.1:18042/imports [december.csv] -> 202 {"job_id": "50c69920-e3b6-4761-a1f5-00f60c4a6356"}
+GET http://127.0.0.1:18042/imports/50c69920-e3b6-4761-a1f5-00f60c4a6356 -> 200 {"job_id": "50c69920-e3b6-4761-a1f5-00f60c4a6356", "status": "COMPLETED", "result": {"inserted_rows": 0, "skipped_rows": 3}}
+GET http://127.0.0.1:18042/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+prod db container=c79eda26f34bfbd796eef3e9aba394ae22a90fa225a38a9f1822984a8a43effa volume=kiadasor-cd-f4c2063f-prod_database
+
+B in dev, A in prod
+6e654d03d0678e19ef197a6d1c0dec6c5ee531e1 dev B
+2026-12-12T22:17:18+01:00
+GET http://127.0.0.1:18041/health -> 200 {"status": "ok", "version": "860ae6b59195e60bf5c5405926d002175d8943c4"}
+GET http://127.0.0.1:18041/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 0, "total_huf": 0, "categories": []}
+POST http://127.0.0.1:18041/imports [december.csv] -> 202 {"job_id": "bfcc2354-5945-40b9-989d-3849207a8b75"}
+GET http://127.0.0.1:18041/imports/bfcc2354-5945-40b9-989d-3849207a8b75 -> 200 {"job_id": "bfcc2354-5945-40b9-989d-3849207a8b75", "status": "COMPLETED", "result": {"inserted_rows": 3, "skipped_rows": 0}}
+GET http://127.0.0.1:18041/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+POST http://127.0.0.1:18041/imports [december.csv] -> 202 {"job_id": "0570118e-730b-4d74-a9b4-e82eec812aee"}
+GET http://127.0.0.1:18041/imports/0570118e-730b-4d74-a9b4-e82eec812aee -> 200 {"job_id": "0570118e-730b-4d74-a9b4-e82eec812aee", "status": "COMPLETED", "result": {"inserted_rows": 0, "skipped_rows": 3}}
+GET http://127.0.0.1:18041/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+GET http://127.0.0.1:18042/health -> {"status":"ok","version":"0d92f4463dec25481449133006f545e18c9fe711"}
+
+B in dev and prod
+bc39bf8462789c84e8e71061214dc2d14d64bf72 prod B
+2026-12-12T22:18:26+01:00
+GET http://127.0.0.1:18042/health -> 200 {"status": "ok", "version": "860ae6b59195e60bf5c5405926d002175d8943c4"}
+GET http://127.0.0.1:18042/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+POST http://127.0.0.1:18042/imports [december.csv] -> 202 {"job_id": "01656771-249f-45d4-beb6-37cdf2b8e161"}
+GET http://127.0.0.1:18042/imports/01656771-249f-45d4-beb6-37cdf2b8e161 -> 200 {"job_id": "01656771-249f-45d4-beb6-37cdf2b8e161", "status": "COMPLETED", "result": {"inserted_rows": 0, "skipped_rows": 3}}
+GET http://127.0.0.1:18042/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+prod db container=c79eda26f34bfbd796eef3e9aba394ae22a90fa225a38a9f1822984a8a43effa volume=kiadasor-cd-f4c2063f-prod_database
+
+B in dev, rollback to A in prod
+[main 6564de1] Revert "prod B"
+ Date: Sat Dec 12 22:18:27 2026 +0100
+ 1 file changed, 1 insertion(+), 1 deletion(-)
+6564de1b52e8b4803d248bcefb4ca7e8542e0f41 Revert "prod B"
+2026-12-12T22:19:20+01:00
+GET http://127.0.0.1:18042/health -> 200 {"status": "ok", "version": "0d92f4463dec25481449133006f545e18c9fe711"}
+GET http://127.0.0.1:18042/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+POST http://127.0.0.1:18042/imports [december.csv] -> 202 {"job_id": "89c2c73f-44e1-4387-a7df-95686b77d6be"}
+GET http://127.0.0.1:18042/imports/89c2c73f-44e1-4387-a7df-95686b77d6be -> 200 {"job_id": "89c2c73f-44e1-4387-a7df-95686b77d6be", "status": "COMPLETED", "result": {"inserted_rows": 0, "skipped_rows": 3}}
+GET http://127.0.0.1:18042/summary?month=2026-12 -> 200 {"month": "2026-12", "transaction_count": 3, "total_huf": 2500, "categories": [{"category": "étkezés", "total_huf": 2000}, {"category": "utazás", "total_huf": 500}]}
+GET http://127.0.0.1:18041/health -> {"status":"ok","version":"860ae6b59195e60bf5c5405926d002175d8943c4"}
+prod db container=c79eda26f34bfbd796eef3e9aba394ae22a90fa225a38a9f1822984a8a43effa volume=kiadasor-cd-f4c2063f-prod_database
+Phase 4 rehearsal passed.
+
+Deployment scheduler log
+2026-12-12T22:16:08+01:00 commit=8932a6f80a9685d196bad4dc0945f46143a9faad environment=dev project=kiadasor-cd-f4c2063f-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 status=deploying
+2026-12-12T22:16:31+01:00 commit=8932a6f80a9685d196bad4dc0945f46143a9faad environment=dev project=kiadasor-cd-f4c2063f-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 api_version=0d92f4463dec25481449133006f545e18c9fe711 worker_version=0d92f4463dec25481449133006f545e18c9fe711 health=ok
+2026-12-12T22:16:32+01:00 commit=8932a6f80a9685d196bad4dc0945f46143a9faad environment=prod project=kiadasor-cd-f4c2063f-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 status=deploying
+2026-12-12T22:16:56+01:00 commit=8932a6f80a9685d196bad4dc0945f46143a9faad environment=prod project=kiadasor-cd-f4c2063f-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 api_version=0d92f4463dec25481449133006f545e18c9fe711 worker_version=0d92f4463dec25481449133006f545e18c9fe711 health=ok
+2026-12-12T22:17:07+01:00 commit=6e654d03d0678e19ef197a6d1c0dec6c5ee531e1 environment=dev project=kiadasor-cd-f4c2063f-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf status=deploying
+2026-12-12T22:17:22+01:00 commit=6e654d03d0678e19ef197a6d1c0dec6c5ee531e1 environment=dev project=kiadasor-cd-f4c2063f-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf api_version=860ae6b59195e60bf5c5405926d002175d8943c4 worker_version=860ae6b59195e60bf5c5405926d002175d8943c4 health=ok
+2026-12-12T22:17:22+01:00 commit=6e654d03d0678e19ef197a6d1c0dec6c5ee531e1 environment=prod project=kiadasor-cd-f4c2063f-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 status=deploying
+2026-12-12T22:17:24+01:00 commit=6e654d03d0678e19ef197a6d1c0dec6c5ee531e1 environment=prod project=kiadasor-cd-f4c2063f-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 api_version=0d92f4463dec25481449133006f545e18c9fe711 worker_version=0d92f4463dec25481449133006f545e18c9fe711 health=ok
+2026-12-12T22:18:07+01:00 commit=bc39bf8462789c84e8e71061214dc2d14d64bf72 environment=dev project=kiadasor-cd-f4c2063f-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf status=deploying
+2026-12-12T22:18:09+01:00 commit=bc39bf8462789c84e8e71061214dc2d14d64bf72 environment=dev project=kiadasor-cd-f4c2063f-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf api_version=860ae6b59195e60bf5c5405926d002175d8943c4 worker_version=860ae6b59195e60bf5c5405926d002175d8943c4 health=ok
+2026-12-12T22:18:09+01:00 commit=bc39bf8462789c84e8e71061214dc2d14d64bf72 environment=prod project=kiadasor-cd-f4c2063f-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf status=deploying
+2026-12-12T22:18:29+01:00 commit=bc39bf8462789c84e8e71061214dc2d14d64bf72 environment=prod project=kiadasor-cd-f4c2063f-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf api_version=860ae6b59195e60bf5c5405926d002175d8943c4 worker_version=860ae6b59195e60bf5c5405926d002175d8943c4 health=ok
+2026-12-12T22:19:07+01:00 commit=6564de1b52e8b4803d248bcefb4ca7e8542e0f41 environment=dev project=kiadasor-cd-f4c2063f-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf status=deploying
+2026-12-12T22:19:09+01:00 commit=6564de1b52e8b4803d248bcefb4ca7e8542e0f41 environment=dev project=kiadasor-cd-f4c2063f-dev image=ghcr.io/squasheland/devops_msc_2026@sha256:50443a14760c0fc2043048dc353a96b047fcbce772a6b0c1a3ca975cffe55dbf api_version=860ae6b59195e60bf5c5405926d002175d8943c4 worker_version=860ae6b59195e60bf5c5405926d002175d8943c4 health=ok
+2026-12-12T22:19:09+01:00 commit=6564de1b52e8b4803d248bcefb4ca7e8542e0f41 environment=prod project=kiadasor-cd-f4c2063f-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 status=deploying
+2026-12-12T22:19:24+01:00 commit=6564de1b52e8b4803d248bcefb4ca7e8542e0f41 environment=prod project=kiadasor-cd-f4c2063f-prod image=ghcr.io/squasheland/devops_msc_2026@sha256:59e03a8a32bb12bb1b65c2230cb0bbd3e9e6b6f9fc902d3a84bfa2d69774efe3 api_version=0d92f4463dec25481449133006f545e18c9fe711 worker_version=0d92f4463dec25481449133006f545e18c9fe711 health=ok
+ Container kiadasor-cd-f4c2063f-dev-worker-1 Stopping
+ Container kiadasor-cd-f4c2063f-dev-api-1 Stopping
+ Container kiadasor-cd-f4c2063f-dev-worker-1 Stopped
+ Container kiadasor-cd-f4c2063f-dev-worker-1 Removing
+ Container kiadasor-cd-f4c2063f-dev-worker-1 Removed
+ Container kiadasor-cd-f4c2063f-dev-api-1 Stopped
+ Container kiadasor-cd-f4c2063f-dev-api-1 Removing
+ Container kiadasor-cd-f4c2063f-dev-api-1 Removed
+ Container kiadasor-cd-f4c2063f-dev-db-1 Stopping
+ Container kiadasor-cd-f4c2063f-dev-db-1 Stopped
+ Container kiadasor-cd-f4c2063f-dev-db-1 Removing
+ Container kiadasor-cd-f4c2063f-dev-db-1 Removed
+ Volume kiadasor-cd-f4c2063f-dev_database Removing
+ Network kiadasor-cd-f4c2063f-dev_backend Removing
+ Network kiadasor-cd-f4c2063f-dev_edge Removing
+ Volume kiadasor-cd-f4c2063f-dev_database Removed
+ Network kiadasor-cd-f4c2063f-dev_edge Removed
+ Network kiadasor-cd-f4c2063f-dev_backend Removed
+ Container kiadasor-cd-f4c2063f-prod-worker-1 Stopping
+ Container kiadasor-cd-f4c2063f-prod-api-1 Stopping
+ Container kiadasor-cd-f4c2063f-prod-worker-1 Stopped
+ Container kiadasor-cd-f4c2063f-prod-worker-1 Removing
+ Container kiadasor-cd-f4c2063f-prod-worker-1 Removed
+ Container kiadasor-cd-f4c2063f-prod-api-1 Stopped
+ Container kiadasor-cd-f4c2063f-prod-api-1 Removing
+ Container kiadasor-cd-f4c2063f-prod-api-1 Removed
+ Container kiadasor-cd-f4c2063f-prod-db-1 Stopping
+ Container kiadasor-cd-f4c2063f-prod-db-1 Stopped
+ Container kiadasor-cd-f4c2063f-prod-db-1 Removing
+ Container kiadasor-cd-f4c2063f-prod-db-1 Removed
+ Volume kiadasor-cd-f4c2063f-prod_database Removing
+ Network kiadasor-cd-f4c2063f-prod_backend Removing
+ Network kiadasor-cd-f4c2063f-prod_edge Removing
+ Volume kiadasor-cd-f4c2063f-prod_database Removed
+ Network kiadasor-cd-f4c2063f-prod_backend Removed
+ Network kiadasor-cd-f4c2063f-prod_edge Removed

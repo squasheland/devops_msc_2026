@@ -2,7 +2,7 @@
 
 ## 2026. december 12. – Importálás és Compose
 
-A felhasználó kérésére az AI-asszisztens (Codex) megírta a FastAPI-végpontokat, a CSV-feldolgozó Workert, a PostgreSQL-sémát és a Docker Compose-konfigurációt. A Codex készítette a szintetikus CSV-mintákat, a README-t és a helyi ellenőrző szkriptet is.
+A felhasználó kérésére a Codex (GPT-6.3 Astra) megírta a FastAPI-végpontokat, a CSV-feldolgozó Workert, a PostgreSQL-sémát és a Docker Compose-konfigurációt. A Codex készítette a szintetikus CSV-mintákat, a README-t és a helyi ellenőrző szkriptet is.
 
 A működést a felhasználó is ellenőrizte. A naplóban szereplő Docker Compose-próbát a Codex futtatta egy ideiglenes Git-klónból. A táblázat a Codex által választott megoldásokat és a futás során kapott eredményeket mutatja.
 
@@ -16,12 +16,16 @@ A próba megismételhető a [helyi ellenőrző szkripttel](tests/phase1_smoke.py
 
 ## 2026. december 12. – Automatizált tesztek
 
-A felhasználó az alábbi tesztek megvalósítását kérte: egységtesztek a CSV-validáláshoz és a havi összesítéshez, HTTP-integrációs teszt az ismételt feltöltéshez, a hónaphatárokhoz és a hibás import javításához. A GPT 6.2 Sol elkészítette a kért teszteket.
+A felhasználó egységteszteket kért a CSV-validáláshoz és a havi összesítéshez, valamint HTTP-integrációs tesztet az ismételt feltöltéshez, a hónaphatárokhoz és a hibás import javításához. A GPT-6.2 Sol elkészítette a kért teszteket.
 
-A felhasználó átnézte a teszteket, és kérte, hogy a CSV-tesztekben külön függvény állítsa össze a tesztfájl tartalmát. A GPT 6.2 Sol bevezette a `csv_content()` függvényt, így a tesztesetekben közvetlenül látszanak az ellenőrzött adatsorok.
+A felhasználó átnézte a teszteket, és kérte, hogy a CSV-tesztekben külön függvény állítsa össze a tesztfájl tartalmát. A GPT-6.2 Sol bevezette a `csv_content()` függvényt, így a tesztesetekben közvetlenül látszanak az ellenőrzött adatsorok.
 
 ## 2026. december 12. – DevSecOps és kiadási artifactok
 
-A felhasználó a közös API- és Worker-image Trivy-vizsgálatát, CycloneDX SBOM-ját, a forráskód titokkeresését és a főági GHCR-kiadást kérte commitazonosítós címkével és digest szerinti telepítéssel. A GPT 6.2 Sol úgy bővítette a CI-t, hogy ugyanazt az image-et tesztelje, vizsgálja és publikálja. Az eredeti megoldás a Trivy által jelzett javítható találatok miatt a Debian-csomagokat is frissítette az image építésekor. [CI-workflow](.github/workflows/tests.yml)
+A felhasználó a közös API- és Worker-image Trivy-vizsgálatát, CycloneDX SBOM-ját, a forráskód titokkeresését és a főági GHCR-kiadást kérte commitazonosítós címkével és digest szerinti telepítéssel. A GPT-6.2 Sol úgy bővítette a CI-t, hogy ugyanazt az image-et tesztelje, vizsgálja és publikálja. Az eredeti megoldás a Trivy által jelzett javítható találatok miatt a Debian-csomagokat is frissítette az image építésekor. [CI-workflow](.github/workflows/tests.yml)
 
 A felhasználó utólag kérte a Debian-csomagfrissítés eltávolítását és a hivatalos Python 3.12.16 / Alpine 3.25 alapimage használatát. Az erre épített alkalmazás-image átment a HTTP-integrációs teszten. A Trivy 0 javítható HIGH vagy CRITICAL találatot jelzett, a CycloneDX SBOM pedig 57 összetevőt tartalmazott. [Dockerfile](Dockerfile)
+
+## 2026. december 12. – GitOps és visszaállítás
+
+A Codex (GPT-6.2 Sol) külön telepítési klónt és környezetenkénti GHCR-digestet használt a kívánt állapot rögzítésére. A telepítő a futó konténerek image-azonosítóját is ellenőrzi, és az API válaszából, illetve a Worker aktuális indulási naplójából kiolvasott verziókat összeveti az image címkéjén szereplő commitazonosítóval. [Telepítőszkript](deploy/reconcile.py)

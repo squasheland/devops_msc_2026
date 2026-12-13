@@ -49,19 +49,19 @@ A leállítás megtartja az adatbáziskötetet.
 docker compose down
 ```
 
-## Dev és prod egymás mellett
+## Helyi fejlesztés fájlfigyeléssel
 
-Futtasd a fenti jelszó-előkészítést, majd indítsd el a két helyi demonstrációs környezetet. A fejlesztői fájlfigyeléshez Docker Compose 2.32.0 vagy újabb szükséges.
+Futtasd a fenti jelszó-előkészítést, majd indítsd el a dev példányt a fejlesztői Compose-kiegészítéssel. A fájlfigyeléshez Docker Compose 2.32.0 vagy újabb szükséges. A helyi fejlesztői konfiguráció és a GitOps dev telepítés ugyanazt a Compose-projektet használja, ezért a fájlfigyeléshez szüneteltesd a dev automatikus telepítését.
 
-```sh
-docker compose -p kiadasor-dev --env-file deploy/dev.env up --build -d --wait
-docker compose -p kiadasor-prod --env-file deploy/prod.env up --build -d --wait
+docker compose -f compose.yaml -f deploy/compose.dev.yaml \
+    -p kiadasor-dev --env-file deploy/dev.env up --build -d --wait
 ```
 
 A fejlesztői fájlfigyelést külön terminálban indíthatod el.
 
 ```sh
-docker compose -p kiadasor-dev --env-file deploy/dev.env watch --no-up
+docker compose -f compose.yaml -f deploy/compose.dev.yaml \
+    -p kiadasor-dev --env-file deploy/dev.env watch --no-up
 ```
 
 A böngésző a HTML-, CSS- és JavaScript-fájlok mentésekor automatikusan frissíti a fejlesztői oldalt. A fájlfigyelő Python-módosításkor újraindítja az API-t és a Workert, a `requirements.txt` vagy a `Dockerfile` változásakor pedig újraépíti őket. A `Ctrl+C` leállítja a fájlfigyelőt, a konténerek tovább futnak. [Docker Compose Watch](https://docs.docker.com/compose/how-tos/file-watch/)
@@ -71,7 +71,13 @@ A böngésző a HTML-, CSS- és JavaScript-fájlok mentésekor automatikusan fri
 | `kiadasor-dev` | [127.0.0.1:8001](http://127.0.0.1:8001/) | [127.0.0.1:8001/docs](http://127.0.0.1:8001/docs) | `kiadasor-dev_database` |
 | `kiadasor-prod` | [127.0.0.1:8002](http://127.0.0.1:8002/) | [127.0.0.1:8002/docs](http://127.0.0.1:8002/docs) | `kiadasor-prod_database` |
 
-A dev API és Worker saját helyi image-et használ, és csak olvasható csatoláson keresztül éri el a forrásfájlokat. A prod API és Worker a helyben épített `kiadasor:0.1.0` image-et használja. A két Compose-projekt saját hálózatot és PostgreSQL-kötetet kap. A PostgreSQL-t csak a saját projekt belső hálózatához csatlakozó konténerek érik el.
+A két Compose-projekt saját hálózatot és PostgreSQL adatbázist kap. A PostgreSQL-t csak a saját projekt belső hálózatához csatlakozó konténerek érik el. A helyi dev API és Worker csak olvasható csatoláson keresztül éri el a forrásfájlokat.
+
+Az első fázis helyi elkülönítési próbájához a prod példány is indítható helyben épített image-dzsel, amíg az automatikus telepítés szünetel.
+
+```sh
+APP_IMAGE=kiadasor:0.1.0 docker compose -p kiadasor-prod --env-file deploy/prod.env up --build -d --wait
+```
 
 ```sh
 docker compose -p kiadasor-dev --env-file deploy/dev.env down
@@ -187,13 +193,45 @@ A `publish` job csak a `main` ágra érkező push után és sikeres ellenőrzés
 | `release-metadata-…` | `release.json`, a commit, a címke, a digest és a teljes telepítési hivatkozás |
 
 
-A telepítéshez a CI-artifactból letöltött `release.json` fájl `image` mezőjét használd. A meglévő prod projekt kiadott image-re állításához futtasd a jelszó-előkészítést, majd az alábbi parancsokat. Az `APP_IMAGE` az API és a Worker közös image-hivatkozása.
+## Automatikus telepítés Gitből
+
+A [dev konfiguráció](deploy/dev.env) és a [prod konfiguráció](deploy/prod.env) az adott környezet közös API- és Worker-image-ét rögzíti. Új kiadáshoz a sikeres CI-futás `release.json` fájljának `image` mezőjét írd az érintett környezet `APP_IMAGE` változójába.
+
+A telepítőnek Git, Python 3 és Docker Compose kell. Hozz létre egy külön klónt a Docker gazdagépen elérhető könyvtárban. A telepítő ezt a klónt állítja át a letöltött főági commitra minden futáskor.
 
 ```sh
-IMAGE=$(python3 -c 'import json; print(json.load(open("release.json"))["image"])')
-docker pull "$IMAGE"
-APP_IMAGE="$IMAGE" docker compose -p kiadasor-prod --env-file deploy/prod.env up -d --wait --no-build
-curl -fsS http://127.0.0.1:8002/health
+DEPLOY_DIR="$HOME/kiadasor-deploy"
+git clone --branch main --single-branch https://github.com/squasheland/devops_msc_2026.git "$DEPLOY_DIR"
+git -C "$DEPLOY_DIR" switch --detach
+```
+
+A meglévő dev és prod adatbáziskötetek átvételéhez másold át a hozzájuk tartozó jelszófájlokat a korábbi klónból. Friss környezetben az inicializáló szkript létrehozza őket. Az alábbi parancsok a fejlesztői klón gyökeréből futtathatók.
+
+```sh
+install -d -m 700 "$DEPLOY_DIR/deploy/secrets"
+for environment in dev prod; do
+    source="deploy/secrets/$environment-db-password.txt"
+    target="$DEPLOY_DIR/$source"
+    if [ -f "$source" ] && [ ! -e "$target" ]; then
+        install -m 644 "$source" "$target"
+    fi
+done
+sh "$DEPLOY_DIR/deploy/init-secrets.sh"
+```
+
+A telepítő percenkénti futtatásához indítsd el az alábbi ciklust egy külön terminálban. A `Ctrl+C` leállítja a ciklust. A sikeres futásnál a napló `health=ok` mellett megadja a konfiguráció commitját, a digestet és a két futó szolgáltatás verzióját. A telepítő a Worker konténeréből ellenőrzi, hogy a Worker PostgreSQL-kapcsolata tartja-e a feldolgozási zárat. Hibánál a következő futás újra lekéri és alkalmazza a kívánt állapotot. Ha csak a prod környezetet szeretnéd szinkronizálni, add meg a `prod` argumentumot a klón útvonala után. [PostgreSQL zárolási állapot](https://www.postgresql.org/docs/17/view-pg-locks.html)
+
+```sh
+DEPLOY_PROJECT_PREFIX=${DEPLOY_PROJECT_PREFIX:-kiadasor}
+DEPLOY_LOG=${DEPLOY_LOG:-"$HOME/kiadasor-deploy.log"}
+while :; do
+    started=$(date +%s)
+    python3 "$DEPLOY_DIR/deploy/reconcile.py" "$DEPLOY_DIR" --project-prefix "$DEPLOY_PROJECT_PREFIX" || :
+    remaining=$((60 - ($(date +%s) - started)))
+    if [ "$remaining" -gt 0 ]; then
+        sleep "$remaining"
+    fi
+done >> "$DEPLOY_LOG" 2>&1
 ```
 
 ## Az első fázis ellenőrzése

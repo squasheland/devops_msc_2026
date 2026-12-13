@@ -14,7 +14,10 @@ PROD = "http://127.0.0.1:8002"
 DECEMBER = "/summary?month=2026-12"
 NOVEMBER = "/summary?month=2026-11"
 COMPOSE = ["docker", "compose"]
-DEV_COMPOSE = COMPOSE + ["-p", "kiadasor-dev", "--env-file", "deploy/dev.env"]
+DEV_COMPOSE = COMPOSE + [
+    "-f", "compose.yaml", "-f", "deploy/compose.dev.yaml",
+    "-p", "kiadasor-dev", "--env-file", "deploy/dev.env",
+]
 PROD_COMPOSE = COMPOSE + ["-p", "kiadasor-prod", "--env-file", "deploy/prod.env"]
 
 
@@ -49,20 +52,20 @@ def request(base, path, *, data=None, expected=200, label=None, show=True):
     return payload
 
 
-def upload(sample):
+def upload(sample, *, base=DEV):
     data = (Path("samples") / sample).read_bytes()
-    job = request(DEV, "/imports", data=data, expected=202, label=sample)["job_id"]
+    job = request(base, "/imports", data=data, expected=202, label=sample)["job_id"]
     return UUID(job)
 
 
-def await_job(job, status, result=None):
+def await_job(job, status, result=None, *, base=DEV):
     path = f"/imports/{job}"
     deadline = monotonic() + 15
     while monotonic() < deadline:
-        payload = request(DEV, path, show=False)
+        payload = request(base, path, show=False)
         assert payload["job_id"] == str(job), payload
         if payload["status"] in {"COMPLETED", "FAILED"}:
-            print(f"GET {DEV}{path} -> 200 {json.dumps(payload, ensure_ascii=False)}")
+            print(f"GET {base}{path} -> 200 {json.dumps(payload, ensure_ascii=False)}")
             assert payload["status"] == status, payload
             if result is not None:
                 assert payload["result"] == dict(zip(("inserted_rows", "skipped_rows"), result)), payload
