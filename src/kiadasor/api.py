@@ -5,13 +5,15 @@ from uuid import UUID, uuid4
 
 import psycopg
 from fastapi import FastAPI, File, HTTPException, Query, UploadFile
-from fastapi.responses import FileResponse, JSONResponse
+from fastapi.responses import FileResponse, JSONResponse, Response
 from fastapi.staticfiles import StaticFiles
+from prometheus_client import CONTENT_TYPE_LATEST
 from pydantic import BaseModel
 from starlette.types import ASGIApp, Receive, Scope, Send
 
 from kiadasor import MAX_CSV_BYTES, VERSION
 from kiadasor.db import connect
+from kiadasor.observability import HttpMetrics, log_event, metrics_payload
 
 MAX_UPLOAD_REQUEST_BYTES = MAX_CSV_BYTES + 16 * 1024
 UPLOAD_TOO_LARGE = "A CSV mérete legfeljebb 1 MiB lehet."
@@ -34,6 +36,7 @@ class LimitImportBody:
                 return
             chunk = message.get("body", b"")
             if len(body) + len(chunk) > MAX_UPLOAD_REQUEST_BYTES:
+                scope["kiadasor.route_template"] = "/imports"
                 response = JSONResponse({"detail": UPLOAD_TOO_LARGE}, status_code=413)
                 await response(scope, receive, send)
                 return
@@ -87,6 +90,7 @@ class MonthlySummary(BaseModel):
 
 app = FastAPI(title="Kiadásőr", version=VERSION)
 app.add_middleware(LimitImportBody)
+app.add_middleware(HttpMetrics, routes=app.router.routes)
 app.mount("/assets", StaticFiles(directory=WEB_ROOT / "assets"), name="assets")
 
 
@@ -106,6 +110,7 @@ def create_import(file: Annotated[UploadFile, File(description="UTF-8 CSV, legfe
         connection.execute(
             "INSERT INTO jobs (job_id, csv_content) VALUES (%s, %s)", (job_id, content)
         )
+    log_event("api", "job_transition", job_id=job_id, status="PENDING")
     return AcceptedImport(job_id=job_id)
 
 
@@ -157,6 +162,11 @@ def get_summary(month: Annotated[str, Query(pattern=r"^[0-9]{4}-(0[1-9]|1[0-2])$
         total_huf=sum(int(total) for _, _, total in rows),
         categories=[CategoryTotal(category=category, total_huf=int(total)) for category, _, total in rows],
     )
+
+
+@app.get("/metrics", include_in_schema=False)
+async def metrics():
+    return Response(await metrics_payload(), headers={"Content-Type": CONTENT_TYPE_LATEST})
 
 
 @app.get("/health", responses={503: {"description": "Az adatbázis nem elérhető."}})

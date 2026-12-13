@@ -4,7 +4,7 @@ from pathlib import Path
 import psycopg
 
 
-def connect(*, autocommit=False):
+def connect(*, autocommit=False, options=None):
     password = Path(
         os.getenv("DB_PASSWORD_PATH", "/run/secrets/db_password")
     ).read_text(encoding="utf-8").rstrip("\r\n")
@@ -15,4 +15,5 @@ def connect(*, autocommit=False):
         password=password,
         connect_timeout=3,
         autocommit=autocommit,
+        options=options,
     )

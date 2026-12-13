@@ -36,3 +36,8 @@ A felhasználó az alábbiak megvalósítását kérte: Ubuntu vagy WSL gazdagé
 
 A Codex (GPT-6.2 Sol) localhost Ansible-playbookot készített. A telepítő a Dockerhez már hozzáférő felhasználó crontabjából fut. A playbook a meglévő jelszófájlt megtartja, és csak hiányzó fájlt vesz át vagy hoz létre egy privát könyvtárban. Meglévő adatbáziskötethez az eredeti jelszófájlt kéri. A WSL-es cron indítása és a futtatás lépései a README-be kerültek. [Ansible-playbook](deploy/ansible/site.yml) · [Futtatás](README.md#automatikus-telepítés-gitből-ansible-lel)
 
+## 2026. december 13. – Megfigyelhetőség
+
+A Codex (GPT-6.2 Sol) az útvonalsablon és a válaszkód alapján címkézte a HTTP-számlálót. Az SLI két előre inicializált számlálóját a Prometheus már forgalom előtt gyűjti, így az első 5xx is mérhető. Az API közvetlenül a PostgreSQL-ből olvassa a feladatszámot, a JSON-naplók a `job_id` alapján kapcsolhatók össze. [Metrikák](src/kiadasor/observability.py) · [Tesztek](tests/unit/test_metrics.py)
+
+

@@ -181,6 +181,25 @@ Az integrációs teszthez ugyanebben a virtuális környezetben futtasd a `sh te
 
 A GitHub Actions minden push és pull request esetén futtatja mindkét tesztcsomagot. A workflow egyszer építi meg a közös alkalmazás-image-et. Az integrációs szkript ellenőrzi, hogy az API és a Worker is ezt az image-et indította el. [GitHub Actions workflow](.github/workflows/tests.yml)
 
+## Megfigyelhetőség Prometheusszal és Grafanával
+
+A helyi megfigyelést a projekt gyökérkönyvtárából indíthatod. A Grafana első indítása néhány percig tarthat.
+
+```sh
+sh deploy/init-secrets.sh
+API_PORT=8003 APP_IMAGE=kiadasor:observability \
+docker compose --env-file /dev/null -f compose.yaml -f deploy/compose.observability.yaml \
+    -p kiadasor-observe up --build -d --wait --wait-timeout 510
+```
+
+| Szolgáltatás | Helyi cím |
+| --- | --- |
+| API-metrikák | [127.0.0.1:8003/metrics](http://127.0.0.1:8003/metrics) |
+| Prometheus | [127.0.0.1:9090](http://127.0.0.1:9090/) |
+| Grafana-dashboard | [127.0.0.1:3000](http://127.0.0.1:3000/d/kiadasor-api/) |
+
+A Grafana bejelentkezés nélkül megnyitható. A dashboard az üzleti kérések számát, az 5xx hibaarányt, a p95 válaszidőt és az importfeladatok állapotonkénti számát mutatja.
+
 ## DevSecOps és konténerkiadás
 
 A Trivy a tesztelt image-ről teljes JSON-jelentést és CycloneDX SBOM-ot készít. A javítással rendelkező `HIGH` vagy `CRITICAL` találat az alapimage rendszercsomagjai és a Python-függőségek esetében is blokkolja a kiadást. A Gitleaks a vizsgált commitig követi a Git-előzményeket és titoktalálat esetén szintén blokkol. A feltöltött Gitleaks-jelentés csak a találatok azonosításához szükséges metaadatokat tartalmazza. [Trivy image vizsgálat](https://trivy.dev/docs/latest/guide/references/configuration/cli/trivy_image/) · [Gitleaks](https://github.com/gitleaks/gitleaks)
